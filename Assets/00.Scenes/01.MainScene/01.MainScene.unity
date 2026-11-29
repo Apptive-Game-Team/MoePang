@@ -554,6 +554,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   duration: 0.15
   scaleAmount: 0.1
+  visualTarget: {fileID: 0}
+  pressScaleAmount: 0.03
+  pressedBrightness: 0.88
 --- !u!1 &180233474
 GameObject:
   m_ObjectHideFlags: 0
@@ -690,6 +693,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   duration: 0.15
   scaleAmount: 0.1
+  visualTarget: {fileID: 0}
+  pressScaleAmount: 0.03
+  pressedBrightness: 0.88
 --- !u!1 &199999524
 GameObject:
   m_ObjectHideFlags: 0
@@ -878,6 +884,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   duration: 0.15
   scaleAmount: 0.1
+  visualTarget: {fileID: 0}
+  pressScaleAmount: 0.03
+  pressedBrightness: 0.88
 --- !u!1 &243711619
 GameObject:
   m_ObjectHideFlags: 0
@@ -1555,6 +1564,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   duration: 0.15
   scaleAmount: 0.1
+  visualTarget: {fileID: 0}
+  pressScaleAmount: 0.03
+  pressedBrightness: 0.88
 --- !u!1 &299709381
 GameObject:
   m_ObjectHideFlags: 0
@@ -1690,6 +1702,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   duration: 0.15
   scaleAmount: 0.1
+  visualTarget: {fileID: 0}
+  pressScaleAmount: 0.03
+  pressedBrightness: 0.88
 --- !u!1 &308865091
 GameObject:
   m_ObjectHideFlags: 0
@@ -3272,6 +3287,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   duration: 0.15
   scaleAmount: 0.1
+  visualTarget: {fileID: 0}
+  pressScaleAmount: 0.03
+  pressedBrightness: 0.88
 --- !u!1 &616037767
 GameObject:
   m_ObjectHideFlags: 0
@@ -4527,6 +4545,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   duration: 0.15
   scaleAmount: 0.1
+  visualTarget: {fileID: 0}
+  pressScaleAmount: 0.03
+  pressedBrightness: 0.88
 --- !u!1 &778052207
 GameObject:
   m_ObjectHideFlags: 0
@@ -5578,6 +5599,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   duration: 0.15
   scaleAmount: 0.1
+  visualTarget: {fileID: 0}
+  pressScaleAmount: 0.03
+  pressedBrightness: 0.88
 --- !u!1 &1068642945
 GameObject:
   m_ObjectHideFlags: 0
@@ -5727,6 +5751,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   duration: 0.15
   scaleAmount: 0.1
+  visualTarget: {fileID: 0}
+  pressScaleAmount: 0.03
+  pressedBrightness: 0.88
 --- !u!1 &1078814481
 GameObject:
   m_ObjectHideFlags: 0
@@ -6000,6 +6027,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   duration: 0.15
   scaleAmount: 0.1
+  visualTarget: {fileID: 0}
+  pressScaleAmount: 0.03
+  pressedBrightness: 0.88
 --- !u!1 &1112968596
 GameObject:
   m_ObjectHideFlags: 0
@@ -7649,6 +7679,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   duration: 0.15
   scaleAmount: 0.1
+  visualTarget: {fileID: 0}
+  pressScaleAmount: 0.03
+  pressedBrightness: 0.88
 --- !u!1 &1364118728
 GameObject:
   m_ObjectHideFlags: 0
@@ -8075,6 +8108,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   duration: 0.15
   scaleAmount: 0.1
+  visualTarget: {fileID: 0}
+  pressScaleAmount: 0.03
+  pressedBrightness: 0.88
 --- !u!1 &1441061369
 GameObject:
   m_ObjectHideFlags: 0
@@ -8298,6 +8334,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   duration: 0.15
   scaleAmount: 0.1
+  visualTarget: {fileID: 0}
+  pressScaleAmount: 0.03
+  pressedBrightness: 0.88
 --- !u!1 &1470156063
 GameObject:
   m_ObjectHideFlags: 0
@@ -8859,6 +8898,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   duration: 0.15
   scaleAmount: 0.1
+  visualTarget: {fileID: 0}
+  pressScaleAmount: 0.03
+  pressedBrightness: 0.88
 --- !u!1 &1582017645
 GameObject:
   m_ObjectHideFlags: 0
@@ -9022,6 +9064,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   duration: 0.15
   scaleAmount: 0.1
+  visualTarget: {fileID: 0}
+  pressScaleAmount: 0.03
+  pressedBrightness: 0.88
 --- !u!1 &1601982168
 GameObject:
   m_ObjectHideFlags: 0
@@ -9170,6 +9215,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   duration: 0.15
   scaleAmount: 0.1
+  visualTarget: {fileID: 0}
+  pressScaleAmount: 0.03
+  pressedBrightness: 0.88
 --- !u!1 &1602893700
 GameObject:
   m_ObjectHideFlags: 0
@@ -10224,7 +10272,6 @@ GameObject:
   m_Component:
   - component: {fileID: 1729968274}
   - component: {fileID: 1729968275}
-  - component: {fileID: 4474484627606573820}
   m_Layer: 0
   m_Name: MainCanvas
   m_TagString: Untagged
@@ -10942,6 +10989,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   duration: 0.15
   scaleAmount: 0.1
+  visualTarget: {fileID: 0}
+  pressScaleAmount: 0.03
+  pressedBrightness: 0.88
 --- !u!1 &1854571965
 GameObject:
   m_ObjectHideFlags: 0
@@ -14015,6 +14065,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   duration: 0.15
   scaleAmount: 0.1
+  visualTarget: {fileID: 0}
+  pressScaleAmount: 0.03
+  pressedBrightness: 0.88
 --- !u!114 &7755343649696415082
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -14109,6 +14162,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   duration: 0.15
   scaleAmount: 0.1
+  visualTarget: {fileID: 0}
+  pressScaleAmount: 0.03
+  pressedBrightness: 0.88
 --- !u!222 &8539965307593350201
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -14139,6 +14195,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   duration: 0.15
   scaleAmount: 0.1
+  visualTarget: {fileID: 0}
+  pressScaleAmount: 0.03
+  pressedBrightness: 0.88
 --- !u!1 &9156234459602850193
 GameObject:
   m_ObjectHideFlags: 0
@@ -14192,17 +14251,3 @@ SceneRoots:
   - {fileID: 778423910}
   - {fileID: 1624848197}
   - {fileID: 645984894}
---- !u!114 &4474484627606573820
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1729968273}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 44f74df383ae4af9a656c3820aeae1aa, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  holdSeconds: 6
-  transitionSeconds: 2
