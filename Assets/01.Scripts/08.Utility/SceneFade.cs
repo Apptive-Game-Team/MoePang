@@ -18,6 +18,10 @@ namespace _01.Scripts._08.Utility
         private CanvasGroup _cover;
         private RawImage[] _foliage;
         private float _foliageProgress;
+        private RectTransform _loading;
+        private CanvasGroup _loadingGroup;
+        private readonly RectTransform[] _loadingDots = new RectTransform[3];
+        private float _loadingStartTime;
 
         private static readonly Vector2[] FoliageOrigins =
         {
@@ -53,6 +57,8 @@ namespace _01.Scripts._08.Utility
             _instance._foliageProgress = 0f;
             _instance._cover.blocksRaycasts = true;
             _instance.UpdateFoliage();
+            _instance._loadingStartTime = Time.unscaledTime;
+            _instance.UpdateLoading();
             _instance.StartCoroutine(_instance.Transition(sceneName, onLoaded, onFailed));
             return true;
         }
@@ -77,6 +83,7 @@ namespace _01.Scripts._08.Utility
             rect.offsetMax = Vector2.zero;
             image.color = FadeColor;
             CreateFoliage();
+            CreateLoading();
         }
 
         private void CreateFoliage()
@@ -110,6 +117,7 @@ namespace _01.Scripts._08.Utility
 
             _foliageProgress = Mathf.Min(1f, _foliageProgress + Time.unscaledDeltaTime / 1.15f);
             UpdateFoliage();
+            UpdateLoading();
         }
 
         private void UpdateFoliage()
@@ -139,6 +147,62 @@ namespace _01.Scripts._08.Utility
                 Color color = index % 3 == 0 ? new Color32(245, 245, 192, 255) : new Color32(80, 132, 77, 255);
                 color.a = (index % 3 == 0 ? 0.64f : 0.50f) * (1f - Mathf.SmoothStep(0f, 1f, (t - 0.7f) / 0.3f));
                 graphic.color = color;
+            }
+        }
+
+        private void CreateLoading()
+        {
+            var container = new GameObject("Loading Indicator", typeof(RectTransform), typeof(CanvasGroup));
+            _loading = (RectTransform)container.transform;
+            _loading.SetParent(transform, false);
+            _loading.sizeDelta = Vector2.zero;
+
+            _loadingGroup = container.GetComponent<CanvasGroup>();
+            _loadingGroup.blocksRaycasts = false;
+            _loadingGroup.alpha = 0f;
+
+            Font font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            RectTransform label = CreateLoadingText("Loading Label", "Loading", font, 33);
+            label.anchoredPosition = new Vector2(0f, 8f);
+            var outline = label.gameObject.AddComponent<Outline>();
+            outline.effectColor = new Color32(72, 97, 67, 255);
+            outline.effectDistance = new Vector2(1f, -1f);
+
+            for (int index = 0; index < _loadingDots.Length; index++)
+            {
+                _loadingDots[index] = CreateLoadingText("Loading Dot", "•", font, 22);
+            }
+        }
+
+        private RectTransform CreateLoadingText(string objectName, string value, Font font, int size)
+        {
+            var item = new GameObject(objectName, typeof(RectTransform), typeof(Text));
+            var text = item.GetComponent<Text>();
+            text.rectTransform.SetParent(_loading, false);
+            text.rectTransform.sizeDelta = new Vector2(200f, 48f);
+            text.font = font;
+            text.fontStyle = FontStyle.Bold;
+            text.fontSize = size;
+            text.alignment = TextAnchor.MiddleCenter;
+            text.text = value;
+            text.color = new Color32(255, 248, 222, 255);
+            text.raycastTarget = false;
+            return text.rectTransform;
+        }
+
+        private void UpdateLoading()
+        {
+            Rect bounds = ((RectTransform)transform).rect;
+            float scale = Mathf.Min(bounds.width / 324f, bounds.height / 576f);
+            _loading.localScale = Vector3.one * scale;
+            _loadingGroup.alpha = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.3f, 0.9f, _cover.alpha));
+
+            float time = Time.unscaledTime - _loadingStartTime;
+            for (int index = 0; index < _loadingDots.Length; index++)
+            {
+                float x = (index - 1) * 15f;
+                float y = -28f + Mathf.Sin(time * 20f - index * 1.1f) * 4f;
+                _loadingDots[index].anchoredPosition = new Vector2(x, y);
             }
         }
 
