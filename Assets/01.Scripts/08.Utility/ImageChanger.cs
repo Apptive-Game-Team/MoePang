@@ -13,11 +13,10 @@ public class ImageChanger : SingletonObject<ImageChanger>
 
     [SerializeField] private ChangableImageData imageData;
 
-    private Sprite generatedBattleSprite;
     private SpriteRenderer changedBackground;
     private Sprite originalBackgroundSprite;
-    private SpriteDrawMode originalBackgroundDrawMode;
-    private Vector2 originalBackgroundSize;
+    private Sprite generatedBattleSprite;
+    private Texture2D generatedBattleTexture;
 
     // 씬에 따로 배치하지 않아도 설명 씬과 전투 씬의 이미지를 적용합니다.
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -115,7 +114,7 @@ public class ImageChanger : SingletonObject<ImageChanger>
             return;
 
         if (images.BattleTexture != null)
-            ApplyBattleTexture(scene, images.BattleTexture);
+            ApplyBattleBackground(scene, images.BattleTexture);
 
         if (images.CastleSprite != null)
         {
@@ -125,51 +124,59 @@ public class ImageChanger : SingletonObject<ImageChanger>
         }
     }
 
-    private void ApplyBattleTexture(Scene scene, Texture texture)
+    private void ApplyBattleBackground(Scene scene, Texture2D backgroundTexture)
     {
-        Canvas battleCanvas = FindSceneComponent<Canvas>(scene, "BattleCanvas");
-        Transform imageTransform = battleCanvas != null ? battleCanvas.transform.Find("RawImage") : null;
-        RawImage battleImage = imageTransform != null ? imageTransform.GetComponent<RawImage>() : null;
-        if (battleImage == null)
+        SpriteRenderer background = FindSceneComponent<SpriteRenderer>(scene, "BattleArea");
+        if (background == null || background.sprite == null)
             return;
 
-        if (texture is RenderTexture renderTexture)
-        {
-            Camera battleCamera = FindSceneComponent<Camera>(scene, "BattleCamera");
-            if (battleCamera == null)
-                return;
+        RestoreBattleBackground();
+        changedBackground = background;
+        originalBackgroundSprite = background.sprite;
 
-            RestoreBattleBackground();
-            battleCamera.targetTexture = renderTexture;
-            battleImage.texture = renderTexture;
+        // 새 그림을 원래 스프라이트의 픽셀 틀에 맞춥니다.
+        // 원래 중심점, PPU, 메시를 재사용하므로 배경 범위와 자식 배치는 유지됩니다.
+        generatedBattleTexture = FitTextureToSprite(backgroundTexture, originalBackgroundSprite);
+        Rect rect = originalBackgroundSprite.rect;
+        Vector2 pivot = originalBackgroundSprite.pivot / rect.size;
+        generatedBattleSprite = Sprite.Create(generatedBattleTexture,
+            new Rect(0f, 0f, rect.width, rect.height), pivot,
+            originalBackgroundSprite.pixelsPerUnit, 0, SpriteMeshType.FullRect,
+            originalBackgroundSprite.border);
+        generatedBattleSprite.name = backgroundTexture.name;
+        generatedBattleSprite.OverrideGeometry(originalBackgroundSprite.vertices, originalBackgroundSprite.triangles);
+        background.sprite = generatedBattleSprite;
+    }
+
+    private static Texture2D FitTextureToSprite(Texture2D source, Sprite original)
+    {
+        int width = Mathf.CeilToInt(original.rect.width);
+        int height = Mathf.CeilToInt(original.rect.height);
+        RenderTexture previous = RenderTexture.active;
+        RenderTexture temporary = RenderTexture.GetTemporary(width, height, 0, RenderTextureFormat.ARGB32);
+        Texture2D texture = new Texture2D(width, height, TextureFormat.RGBA32, false)
+        {
+            name = source.name,
+            filterMode = source.filterMode,
+            wrapMode = TextureWrapMode.Clamp
+        };
+        try
+        {
+            Graphics.Blit(source, temporary);
+            RenderTexture.active = temporary;
+            texture.ReadPixels(new Rect(0f, 0f, width, height), 0, 0);
+            texture.Apply(false, true);
+            return texture;
         }
-        else if (texture is Texture2D backgroundTexture)
+        catch
         {
-            // RawImage의 BattleArea는 유닛과 성까지 그리는 카메라 출력입니다.
-            // 일반 텍스처는 카메라가 촬영하는 배경에 적용해 전투 화면을 유지합니다.
-            SpriteRenderer background = FindSceneComponent<SpriteRenderer>(scene, "BattleArea");
-            if (background == null || background.sprite == null)
-                return;
-
-            RestoreBattleBackground();
-            changedBackground = background;
-            originalBackgroundSprite = background.sprite;
-            originalBackgroundDrawMode = background.drawMode;
-            originalBackgroundSize = background.size;
-
-            Vector2 size = originalBackgroundSprite.bounds.size;
-            Vector2 pivot = originalBackgroundSprite.pivot / originalBackgroundSprite.rect.size;
-            generatedBattleSprite = Sprite.Create(backgroundTexture,
-                new Rect(0f, 0f, backgroundTexture.width, backgroundTexture.height),
-                pivot, originalBackgroundSprite.pixelsPerUnit, 0, SpriteMeshType.FullRect);
-            generatedBattleSprite.name = $"{backgroundTexture.name} (Battle Background)";
-
-            background.sprite = generatedBattleSprite;
-            background.drawMode = SpriteDrawMode.Sliced;
-            // BattleArea의 자식인 성과 소환 위치를 움직이지 않고 배경 크기만 유지합니다.
-            background.size = originalBackgroundDrawMode == SpriteDrawMode.Simple
-                ? size
-                : originalBackgroundSize;
+            DestroyGeneratedResource(texture);
+            throw;
+        }
+        finally
+        {
+            RenderTexture.active = previous;
+            RenderTexture.ReleaseTemporary(temporary);
         }
     }
 
@@ -211,19 +218,22 @@ public class ImageChanger : SingletonObject<ImageChanger>
 
     private void RestoreBattleBackground()
     {
-        if (generatedBattleSprite == null)
-            return;
-
-        if (changedBackground != null && changedBackground.sprite == generatedBattleSprite)
-        {
+        if (changedBackground != null)
             changedBackground.sprite = originalBackgroundSprite;
-            changedBackground.drawMode = originalBackgroundDrawMode;
-            changedBackground.size = originalBackgroundSize;
-        }
 
-        Destroy(generatedBattleSprite);
-        generatedBattleSprite = null;
+        if (generatedBattleSprite != null)
+            DestroyGeneratedResource(generatedBattleSprite);
+        if (generatedBattleTexture != null)
+            DestroyGeneratedResource(generatedBattleTexture);
         changedBackground = null;
         originalBackgroundSprite = null;
+        generatedBattleSprite = null;
+        generatedBattleTexture = null;
+    }
+
+    private static void DestroyGeneratedResource(Object resource)
+    {
+        if (Application.isPlaying) Destroy(resource);
+        else DestroyImmediate(resource);
     }
 }

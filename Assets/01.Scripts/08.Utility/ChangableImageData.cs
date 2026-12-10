@@ -8,8 +8,8 @@ public class ChangableImageData : ScriptableObject
     [Serializable]
     public class HabitatImages
     {
-        [Tooltip("전투 배경 Texture2D 또는 BattleCamera에 연결할 RenderTexture")] [SerializeField]
-        private Texture battleTexture;
+        [Tooltip("기존 BattleArea 배경의 그림만 교체할 PNG/JPG")] [SerializeField]
+        private Texture2D battleTexture;
 
         [Tooltip("UnitDescription 씬의 CommonCanvas/BackgroundCanvas/BackgroundImage에 표시할 스프라이트")] [SerializeField]
         private Sprite descriptionBackground;
@@ -17,7 +17,7 @@ public class ChangableImageData : ScriptableObject
         [Tooltip("전투 씬의 FriendlyCastle에 표시할 스프라이트")] [SerializeField]
         private Sprite castleSprite;
 
-        public Texture BattleTexture => battleTexture;
+        public Texture2D BattleTexture => battleTexture;
         public Sprite DescriptionBackground => descriptionBackground;
         public Sprite CastleSprite => castleSprite;
     }
