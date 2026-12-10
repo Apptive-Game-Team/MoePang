@@ -118,9 +118,13 @@ public class ImageChanger : SingletonObject<ImageChanger>
 
         if (images.CastleSprite != null)
         {
-            SpriteRenderer castle = FindSceneComponent<SpriteRenderer>(scene, "FriendlyCastle");
-            if (castle != null)
-                castle.sprite = images.CastleSprite;
+            SpriteRenderer friendlyCastle = FindSceneComponent<SpriteRenderer>(scene, "FriendlyCastle");
+            if (friendlyCastle != null)
+                friendlyCastle.sprite = images.CastleSprite;
+
+            SpriteRenderer enemyCastle = FindSceneComponent<SpriteRenderer>(scene, "EnemyCastle");
+            if (enemyCastle != null)
+                enemyCastle.sprite = images.CastleSprite;
         }
     }
 

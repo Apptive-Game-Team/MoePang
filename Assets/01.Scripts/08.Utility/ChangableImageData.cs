@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-/// <summary>서식지별 전투 배경, 유닛 설명 배경, 아군 성 이미지를 보관합니다.</summary>
+/// <summary>서식지별 전투 배경, 유닛 설명 배경, 아군·적 공통 성 이미지를 보관합니다.</summary>
 [CreateAssetMenu(fileName = "ChangableImageData", menuName = "Scriptable Objects/ChangableImageData")]
 public class ChangableImageData : ScriptableObject
 {
@@ -14,7 +14,7 @@ public class ChangableImageData : ScriptableObject
         [Tooltip("UnitDescription 씬의 CommonCanvas/BackgroundCanvas/BackgroundImage에 표시할 스프라이트")] [SerializeField]
         private Sprite descriptionBackground;
 
-        [Tooltip("전투 씬의 FriendlyCastle에 표시할 스프라이트")] [SerializeField]
+        [Tooltip("전투 씬의 FriendlyCastle과 EnemyCastle에 공통으로 표시할 스프라이트")] [SerializeField]
         private Sprite castleSprite;
 
         public Texture2D BattleTexture => battleTexture;
