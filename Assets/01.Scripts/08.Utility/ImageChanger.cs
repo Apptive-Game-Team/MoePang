@@ -186,15 +186,11 @@ public class ImageChanger : SingletonObject<ImageChanger>
         if (images == null || images.DescriptionBackground == null)
             return;
 
-        Canvas commonCanvas = FindSceneComponent<Canvas>(scene, "CommonCanvas");
-        Transform background = commonCanvas != null ? commonCanvas.transform.Find("BackgroundImage") : null;
-        // 현재 씬에서는 유닛 뒤의 BackgroundImage가 DescriptionCanvas 아래에 있습니다.
-        if (background == null)
-        {
-            Canvas descriptionCanvas = FindSceneComponent<Canvas>(scene, "DescriptionCanvas");
-            background = descriptionCanvas != null ? descriptionCanvas.transform.Find("BackgroundImage") : null;
-        }
-
+        // CommonCanvas는 Canvas 컴포넌트 없이 하위 Canvas들을 묶는 오브젝트입니다.
+        Transform commonCanvas = FindSceneComponent<Transform>(scene, "CommonCanvas");
+        Transform background = commonCanvas != null
+            ? commonCanvas.Find("BackgroundCanvas/BackgroundImage")
+            : null;
         if (background != null && background.TryGetComponent(out Image image))
             image.sprite = images.DescriptionBackground;
     }

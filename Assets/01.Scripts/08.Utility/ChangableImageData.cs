@@ -11,7 +11,7 @@ public class ChangableImageData : ScriptableObject
         [Tooltip("전투 배경 Texture2D 또는 BattleCamera에 연결할 RenderTexture")] [SerializeField]
         private Texture battleTexture;
 
-        [Tooltip("UnitDescription 씬의 BackgroundImage에 표시할 스프라이트")] [SerializeField]
+        [Tooltip("UnitDescription 씬의 CommonCanvas/BackgroundCanvas/BackgroundImage에 표시할 스프라이트")] [SerializeField]
         private Sprite descriptionBackground;
 
         [Tooltip("전투 씬의 FriendlyCastle에 표시할 스프라이트")] [SerializeField]
