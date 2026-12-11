@@ -144,15 +144,20 @@ public class MainButtonManager : MonoBehaviour
 
     private string GetChapterName(int stage)
     {
-        return ((stage / 10) % 5) switch
+        var (key, color) = ((stage / 10) % 5) switch
         {
-            0 => "Meadow",
-            1 => "Ocean",
-            2 => "Desert",
-            3 => "Forest",
-            4 => "Polar",
-            _ => "Meadow"
+            0 => ("Habitat_Meadow", "#6DBF57"), 
+            1 => ("Habitat_Ocean",  "#459FE6"),
+            2 => ("Habitat_Desert", "#D99A32"),
+            3 => ("Habitat_Forest", "#348A55"),
+            4 => ("Habitat_Polar",  "#75BED0"),
+            _ => ("Habitat_Meadow", "#6DBF57")
         };
+
+        string name = LocalizationSettings.StringDatabase
+            .GetLocalizedString("LocalizationDataTable", key);
+
+        return $"<color={color}>{name}</color>";
     }
 
     private void SetDioramaImage()

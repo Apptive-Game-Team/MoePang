@@ -5,6 +5,7 @@ using System.Collections;
 using System.Linq;
 using TMPro;
 using UnityEngine;
+using UnityEngine.Localization.Settings;
 using UnityEngine.Networking;
 using UnityEngine.Serialization;
 using UnityEngine.UI;
@@ -105,7 +106,7 @@ namespace _01.Scripts._04.UI.MainScene.Profile
 
         public void SetMaxStage(int stage)
         {
-            simpleMaxStageText.text = "Stage " + stage;
+            simpleMaxStageText.text = $"{LocalizationSettings.StringDatabase.GetLocalizedString("LocalizationDataTable", "Stage")}" + stage;
         }
 
         public void OpenProfile()

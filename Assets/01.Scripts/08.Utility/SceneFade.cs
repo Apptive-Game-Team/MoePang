@@ -3,6 +3,7 @@ using System.Collections;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
+using UnityEngine.Localization;
 
 namespace _01.Scripts._08.Utility
 {
@@ -20,6 +21,8 @@ namespace _01.Scripts._08.Utility
         private float _foliageProgress;
         private RectTransform _loading;
         private CanvasGroup _loadingGroup;
+        private Text _loadingLabel;
+        private LocalizedString _loadingString;
         private readonly RectTransform[] _loadingDots = new RectTransform[3];
         private float _loadingStartTime;
 
@@ -163,6 +166,9 @@ namespace _01.Scripts._08.Utility
 
             Font font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             RectTransform label = CreateLoadingText("Loading Label", "Loading", font, 33);
+            _loadingLabel = label.GetComponent<Text>();
+            _loadingString = new LocalizedString("LocalizationDataTable", "Loading");
+            _loadingString.StringChanged += UpdateLoadingLabel;
             label.anchoredPosition = new Vector2(0f, 8f);
             var outline = label.gameObject.AddComponent<Outline>();
             outline.effectColor = new Color32(72, 97, 67, 255);
@@ -171,6 +177,27 @@ namespace _01.Scripts._08.Utility
             for (int index = 0; index < _loadingDots.Length; index++)
             {
                 _loadingDots[index] = CreateLoadingText("Loading Dot", "•", font, 22);
+            }
+        }
+
+        private void UpdateLoadingLabel(string value)
+        {
+            if (_loadingLabel != null)
+            {
+                _loadingLabel.text = value;
+            }
+        }
+
+        private void OnDestroy()
+        {
+            if (_loadingString != null)
+            {
+                _loadingString.StringChanged -= UpdateLoadingLabel;
+            }
+
+            if (_instance == this)
+            {
+                _instance = null;
             }
         }
 
