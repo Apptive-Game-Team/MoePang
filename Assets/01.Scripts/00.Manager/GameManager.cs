@@ -649,6 +649,11 @@ namespace _01.Scripts._00.Manager
 
         public async void SavePlayData()
         {
+            if (isTestMode)
+            {
+                return;
+            }
+
             StageManager stageManager = StageManager.Instance;
             GoldManager goldManager = GoldManager.Instance;
             

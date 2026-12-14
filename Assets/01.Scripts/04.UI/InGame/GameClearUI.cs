@@ -35,6 +35,25 @@ namespace _01.Scripts._04.UI.InGame
             float time = stageManager.CurrentTime;
 
             stageManager.StopStage();
+
+            if (gameManager.isTestMode)
+            {
+                Time.timeScale = 0f;
+
+                stageText.text = "TEST CLEAR";
+                timeText.text = $"{Mathf.FloorToInt(time / 60)}:{Mathf.FloorToInt(time % 60):00}";
+
+                SetRewardLayout(false);
+                coinText.text = "0";
+
+                if (comboUnlockedPopup != null)
+                {
+                    comboUnlockedPopup.gameObject.SetActive(false);
+                }
+
+                return;
+            }
+
             int goldBeforeReward = goldManager.Gold;
             goldManager.AddStageClearedGold();
             int goldAfterReward = goldManager.Gold;

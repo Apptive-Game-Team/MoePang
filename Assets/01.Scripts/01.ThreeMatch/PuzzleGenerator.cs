@@ -436,10 +436,7 @@ namespace _01.Scripts._01.ThreeMatch
 
             if (!GameManager.Instance.IsMatchTutorial)
             {
-                int currentStage =
-                    HabitatModeManager.Instance && HabitatModeManager.Instance.IsHabitatBattle
-                        ? StageManager.Instance.CurrentHabitatStage + 50
-                        : StageManager.Instance.CurrentStage;
+                int currentStage = StageManager.Instance.DifficultyStage;
 
                 var obstacleSpawnGroups =
                     currentStage >= 100 ? startObstacles[1] : startObstacles[0];

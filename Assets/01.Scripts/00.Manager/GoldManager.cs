@@ -46,6 +46,11 @@ public class GoldManager : SingletonObject<GoldManager>
 
     public void AddStageClearedGold()
     {
+        if (GameManager.Instance.isTestMode)
+        {
+            return;
+        }
+
         int stage;
         bool alreadyCleared;
 
@@ -75,6 +80,11 @@ public class GoldManager : SingletonObject<GoldManager>
     
     public int AddStageClearedDia()
     {
+        if (GameManager.Instance.isTestMode)
+        {
+            return 0;
+        }
+
         if (HabitatModeManager.Instance == null ||
             !HabitatModeManager.Instance.IsHabitatBattle)
         {
