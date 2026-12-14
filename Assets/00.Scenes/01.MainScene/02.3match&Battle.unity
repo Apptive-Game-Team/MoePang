@@ -13052,16 +13052,20 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 645269774}
     - target: {fileID: 2327045114902766185, guid: e0243ffb8c5bacd43becc56587a4df35, type: 3}
+      propertyPath: m_FlipX
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 2327045114902766185, guid: e0243ffb8c5bacd43becc56587a4df35, type: 3}
       propertyPath: m_Sprite
       value: 
-      objectReference: {fileID: 3830734699779144657, guid: 6565c61fddddc4a7ab9ebce69d4d2bb7, type: 3}
+      objectReference: {fileID: -2382815115960391640, guid: c91ede668f65d13459bb4215efbf27b5, type: 3}
     - target: {fileID: 2327045114902766185, guid: e0243ffb8c5bacd43becc56587a4df35, type: 3}
       propertyPath: m_Color.b
-      value: 0.48113203
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 2327045114902766185, guid: e0243ffb8c5bacd43becc56587a4df35, type: 3}
       propertyPath: m_Color.g
-      value: 0.5097861
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 2327045114902766185, guid: e0243ffb8c5bacd43becc56587a4df35, type: 3}
       propertyPath: m_Color.r
@@ -20431,6 +20435,9 @@ MonoBehaviour:
   enemyUnitList: {fileID: 11400000, guid: 0e3d0a4531a02f445857dcce21efbad5, type: 2}
   friendlySpawnPosition: {fileID: 1540985937}
   enemySpawnPosition: {fileID: 894054809}
+  friendlySpawnYOffset: 0
+  enemySpawnYOffset: 0
+  spawnYRandomRange: {x: 0, y: 0.2}
   showFriendlySpawnGuide: 1
   friendlySpawnGuideLength: 1.5
   friendlySpawnGuideWidth: 0.01
