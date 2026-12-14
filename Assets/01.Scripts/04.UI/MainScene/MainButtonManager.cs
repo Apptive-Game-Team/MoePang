@@ -88,7 +88,7 @@ public class MainButtonManager : MonoBehaviour
     public void OnClickShop()
     {
         SoundManager.Instance.PlaySFX(SFX.SFX2_ButtonClick);
-        SceneFade.Load(SceneInfo.GetSceneName(SceneType.Shop));
+        TutorialManager.LoadScene(SceneInfo.GetSceneName(SceneType.Shop));
     }
 
     /// <summary>

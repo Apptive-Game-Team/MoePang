@@ -290,6 +290,8 @@ public class TutorialManager : MonoBehaviour
     private bool isReplaying;
     private bool presentationFailed;
     private bool sceneTransitionPending;
+    private bool lobbyTutorialInitialized;
+    private string lobbyDialogueKey;
 
     private void Awake()
     {
@@ -353,6 +355,7 @@ public class TutorialManager : MonoBehaviour
 
     private void Start()
     {
+        lobbyTutorialInitialized = true;
         if (IsRunning)
             return;
 
@@ -375,6 +378,21 @@ public class TutorialManager : MonoBehaviour
             StartTutorial();
     }
 
+    public void EnterLobbyPage(string dialogueKey)
+    {
+        if (gameObject.activeSelf)
+        {
+            return;
+        }
+
+        lobbyDialogueKey = dialogueKey;
+        gameObject.SetActive(true);
+        if (lobbyTutorialInitialized && autoStart && CanStartInCurrentMode)
+        {
+            StartTutorial();
+        }
+    }
+
     /// <summary>현재 씬에서 설정된 안내를 시작합니다. 전투 보드를 초기화하지는 않습니다.</summary>
     public void StartTutorial()
     {
@@ -394,11 +412,18 @@ public class TutorialManager : MonoBehaviour
             return;
         }
         int firstStep = 0;
+        string dialogueKey = lobbyDialogueKey;
+        lobbyDialogueKey = null;
         if (pendingEntryScene == gameObject.scene.name)
         {
-            firstStep = Array.FindIndex(steps, step => step.dialogueKey == pendingEntryDialogueKey);
+            dialogueKey ??= pendingEntryDialogueKey;
             pendingEntryScene = null;
             pendingEntryDialogueKey = null;
+        }
+
+        if (!string.IsNullOrWhiteSpace(dialogueKey))
+        {
+            firstStep = Array.FindIndex(steps, step => step.dialogueKey == dialogueKey);
             if (firstStep < 0)
             {
                 Debug.LogError("TutorialManager: 이어서 시작할 대사 키가 없습니다.", this);
@@ -516,6 +541,12 @@ public class TutorialManager : MonoBehaviour
     public static void LoadScene(string sceneName, string startDialogueKey = null)
     {
         if (SceneFade.IsTransitioning)
+        {
+            return;
+        }
+
+        LobbyTabs.RememberDetailOrigin(sceneName);
+        if (LobbyTabs.TryRoute(sceneName, startDialogueKey))
         {
             return;
         }
