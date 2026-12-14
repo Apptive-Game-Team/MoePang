@@ -244,7 +244,8 @@ namespace _01.Scripts._02.Unit
 
             for (int i = 0; i < list.Count; i++)
             {
-                cumulative += BalanceFormula.GetEnemySpawnWeight(i, stage);
+                cumulative += BalanceFormula.GetEnemySpawnWeight(i + 1, stage);
+
                 if (pivot <= cumulative)
                 {
                     return list[i];

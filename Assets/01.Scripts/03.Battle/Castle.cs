@@ -50,7 +50,7 @@ public class Castle : MonoBehaviour, IDamageable
         }
         else
         {
-            int currentStage = StageManager.Instance.CurrentStage + 1;
+            int currentStage = StageManager.Instance.DifficultyStage;
             maxHp = BalanceFormula.GetEnemyCastleMaxHp(currentStage);
         }
 

@@ -105,6 +105,7 @@ namespace _01.Scripts._04.UI.MainScene
                     return;
                 }
 
+                GameManager.Instance.isTestMode = false;
                 HabitatModeManager.Instance.IsHabitatBattle = true;
                 HabitatModeManager.Instance.HabitatMode = entryMode;
                 StageManager.Instance.SetHabitatStage(
