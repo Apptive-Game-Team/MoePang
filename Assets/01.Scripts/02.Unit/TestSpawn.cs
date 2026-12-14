@@ -1,4 +1,5 @@
 using _01.Scripts._00.Manager;
+using _01.Scripts._02.Unit;
 using System;
 using UnityEngine;
 using UnityEngine.Events;
@@ -28,9 +29,12 @@ public class TestSpawn : MonoBehaviour
 
     private Button[] buttons;
     private UnityAction[] spawnActions;
+    private UnitSpawner unitSpawner;
 
     private void Awake()
     {
+        unitSpawner = FindFirstObjectByType<UnitSpawner>();
+
         if (buttonGrid == null)
             buttonGrid = GetComponent<GridLayoutGroup>();
 
@@ -90,7 +94,9 @@ public class TestSpawn : MonoBehaviour
             return;
         }
 
-        UnitPool.Instance.Get(friendlyPrefab, units[unitIndex], friendlySpawnPosition);
+        UnitPool.Instance.Get(friendlyPrefab, units[unitIndex], friendlySpawnPosition,
+            unitSpawner != null ? unitSpawner.FriendlySpawnYOffset : 0f,
+            unitSpawner != null ? unitSpawner.SpawnYRandomRange : (Vector2?)null);
     }
 
     private void SpawnEnemy(int unitIndex)
@@ -109,7 +115,9 @@ public class TestSpawn : MonoBehaviour
             return;
         }
 
-        UnitPool.Instance.Get(enemyPrefab, units[unitIndex], enemySpawnPosition);
+        UnitPool.Instance.Get(enemyPrefab, units[unitIndex], enemySpawnPosition,
+            unitSpawner != null ? unitSpawner.EnemySpawnYOffset : 0f,
+            unitSpawner != null ? unitSpawner.SpawnYRandomRange : (Vector2?)null);
     }
 
     private void OnDestroy()

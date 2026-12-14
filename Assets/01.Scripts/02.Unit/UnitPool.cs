@@ -24,7 +24,8 @@ public class UnitPool : MonoBehaviour
     /// <summary>
     /// Unit 가져오기
     /// </summary>
-    public Unit Get(Unit prefab, UnitData data, Transform spawnPos)
+    public Unit Get(Unit prefab, UnitData data, Transform spawnPos,
+        float yOffset = 0f, Vector2? randomYRange = null)
     {
         if (!pools.ContainsKey(prefab))
         {
@@ -45,8 +46,9 @@ public class UnitPool : MonoBehaviour
             unit.SetOriginPrefab(prefab);
         }
         
-        float randYPos = Random.Range(0f, 0.2f);
-        unit.transform.position = spawnPos.position + new Vector3(0f, randYPos, 0f);
+        Vector2 yRange = randomYRange ?? new Vector2(0f, 0.2f);
+        float randYPos = Random.Range(Mathf.Min(yRange.x, yRange.y), Mathf.Max(yRange.x, yRange.y));
+        unit.transform.position = spawnPos.position + new Vector3(0f, yOffset + randYPos, 0f);
         
         unit.gameObject.SetActive(true);
         
