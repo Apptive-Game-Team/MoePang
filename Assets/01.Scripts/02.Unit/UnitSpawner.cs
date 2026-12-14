@@ -219,7 +219,7 @@ namespace _01.Scripts._02.Unit
 
                 if (enemySpawnCount >= 3 && (enemySpawnCount - 3) % 6 == 0)
                 {
-                    StartCoroutine(SpawnAdditionalEnemiesCoroutine(4, 0.2f));
+                    StartCoroutine(SpawnAdditionalEnemiesCoroutine(2, 0.2f));
                 }
             }
         }

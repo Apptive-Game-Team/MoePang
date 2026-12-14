@@ -37,6 +37,7 @@ namespace _01.Scripts._06.Shop
                 return;
             }
             ApplyHabitatImage(data.Habitat);
+            ImageChanger.Instance?.ApplyUnitDescriptionBackground(data.Habitat);
 
             habitatText.text = GetHabitatText(data.Habitat);
             unitNameText.text = LocalizationSettings.StringDatabase.GetLocalizedString("LocalizationDataTable", data.UnitName.ToString());
@@ -46,7 +47,7 @@ namespace _01.Scripts._06.Shop
             descriptionText.text = LocalizationSettings.StringDatabase.GetLocalizedString("LocalizationDataTable", data.UnitDescriptionText);
             unitAnimator.runtimeAnimatorController = data.AnimatorOverride;
             unitAnimator.Play("Walk", 0, 0f);
-            
+
             bool unlocked = HabitatManager.Instance.IsUnlockedForUI(data);
             int cost = unlocked ? data.UnitCost : data.UnlockCost;
         }
@@ -78,7 +79,7 @@ namespace _01.Scripts._06.Shop
 
             return 1;
         }
-    
+
         /// <summary>
         /// 좌측 상단 서식지 이미지 변경
         /// </summary>

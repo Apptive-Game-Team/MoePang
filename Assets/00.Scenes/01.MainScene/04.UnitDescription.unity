@@ -272,7 +272,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &182839513
 RectTransform:
   m_ObjectHideFlags: 0
@@ -1520,6 +1520,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   duration: 0.15
   scaleAmount: 0.1
+  visualTarget: {fileID: 0}
+  pressScaleAmount: 0.03
+  pressedBrightness: 0.88
 --- !u!1 &805651480
 GameObject:
   m_ObjectHideFlags: 0
@@ -1704,9 +1707,17 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 1127290888075774437, guid: d2781a35f6840004c886fba2b6b7f756, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 1786010920946836221, guid: d2781a35f6840004c886fba2b6b7f756, type: 3}
       propertyPath: m_Name
       value: CommonCanvas
+      objectReference: {fileID: 0}
+    - target: {fileID: 1786010920946836221, guid: d2781a35f6840004c886fba2b6b7f756, type: 3}
+      propertyPath: m_IsActive
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 2425509769344531130, guid: d2781a35f6840004c886fba2b6b7f756, type: 3}
       propertyPath: m_Camera
@@ -3823,6 +3834,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   duration: 0.15
   scaleAmount: 0.1
+  visualTarget: {fileID: 0}
+  pressScaleAmount: 0.03
+  pressedBrightness: 0.88
 --- !u!114 &7599796062827861596
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3867,6 +3881,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   duration: 0.15
   scaleAmount: 0.1
+  visualTarget: {fileID: 0}
+  pressScaleAmount: 0.03
+  pressedBrightness: 0.88
 --- !u!114 &7921817280763714644
 MonoBehaviour:
   m_ObjectHideFlags: 0
