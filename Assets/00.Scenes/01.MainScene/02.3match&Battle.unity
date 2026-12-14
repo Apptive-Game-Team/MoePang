@@ -6431,11 +6431,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 337826284710907199, guid: e0243ffb8c5bacd43becc56587a4df35, type: 3}
       propertyPath: m_SpriteTilingProperty.oldSize.x
-      value: 4.42
+      value: 6.27
       objectReference: {fileID: 0}
     - target: {fileID: 337826284710907199, guid: e0243ffb8c5bacd43becc56587a4df35, type: 3}
       propertyPath: m_SpriteTilingProperty.oldSize.y
-      value: 4.81
+      value: 6.05
       objectReference: {fileID: 0}
     - target: {fileID: 944671229565221473, guid: e0243ffb8c5bacd43becc56587a4df35, type: 3}
       propertyPath: m_Name
@@ -6503,7 +6503,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3518809064141264942, guid: e0243ffb8c5bacd43becc56587a4df35, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -5.360001
+      value: -7
       objectReference: {fileID: 0}
     - target: {fileID: 3518809064141264942, guid: e0243ffb8c5bacd43becc56587a4df35, type: 3}
       propertyPath: m_LocalPosition.y
@@ -9570,7 +9570,7 @@ Transform:
   m_GameObject: {fileID: 894054808}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 6, y: -2.83, z: -9.898655}
+  m_LocalPosition: {x: 7, y: -1.7, z: -9.898655}
   m_LocalScale: {x: 2.4813895, y: 2.3651843, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -13105,7 +13105,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3518809064141264942, guid: e0243ffb8c5bacd43becc56587a4df35, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 5.360001
+      value: 7
       objectReference: {fileID: 0}
     - target: {fileID: 3518809064141264942, guid: e0243ffb8c5bacd43becc56587a4df35, type: 3}
       propertyPath: m_LocalPosition.y
@@ -16015,7 +16015,7 @@ Transform:
   m_GameObject: {fileID: 1540985936}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -6, y: -2.83, z: -9.898655}
+  m_LocalPosition: {x: -7, y: -1.7, z: -9.898655}
   m_LocalScale: {x: 2.4813895, y: 2.3651843, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -20435,11 +20435,11 @@ MonoBehaviour:
   enemyUnitList: {fileID: 11400000, guid: 0e3d0a4531a02f445857dcce21efbad5, type: 2}
   friendlySpawnPosition: {fileID: 1540985937}
   enemySpawnPosition: {fileID: 894054809}
-  friendlySpawnYOffset: 0
-  enemySpawnYOffset: 0
-  spawnYRandomRange: {x: 0, y: 0.2}
+  friendlySpawnYOffset: -0.6
+  enemySpawnYOffset: -0.6
+  spawnYRandomRange: {x: 0, y: 0.6}
   showFriendlySpawnGuide: 1
-  friendlySpawnGuideLength: 1.5
+  friendlySpawnGuideLength: 0.1
   friendlySpawnGuideWidth: 0.01
   friendlySpawnGuideMaterial: {fileID: 2100000, guid: 9dfc825aed78fcd4ba02077103263b40, type: 2}
   enemySpawnInterval: 5
