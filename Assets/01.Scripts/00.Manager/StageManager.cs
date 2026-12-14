@@ -115,12 +115,12 @@ public class StageManager : SingletonObject<StageManager>
 
     public bool IsMiddleHurdleStage()
     {
-        return IsMiddleHurdleStage(CurrentStage);
+        return !GameManager.Instance.isTestMode && IsMiddleHurdleStage(CurrentStage);
     }
 
     public bool IsHighHurdleStage()
     {
-        return IsHighHurdleStage(CurrentStage);
+        return !GameManager.Instance.isTestMode && IsHighHurdleStage(CurrentStage);
     }
 
     public static bool IsMiddleHurdleStage(int stage)

@@ -10,6 +10,9 @@ namespace _01.Scripts._04.UI.InGame
         public void HomeButton()
         {
             SoundManager.Instance.PlaySFX(SFX.SFX2_ButtonClick);
+
+            GameManager.Instance.isTestMode = false;
+
             SceneFade.Load(SceneInfo.GetSceneName(SceneType.Main));
         }
         
@@ -45,6 +48,15 @@ namespace _01.Scripts._04.UI.InGame
         {
             if (!this)
             {
+                return;
+            }
+
+            if (GameManager.Instance.isTestMode)
+            {
+                StageManager.Instance.StartStage();
+                GameManager.Instance.PlayBattleBGM();
+
+                SceneFade.Load(SceneInfo.GetSceneName(SceneType.MatchAndBattle));
                 return;
             }
 

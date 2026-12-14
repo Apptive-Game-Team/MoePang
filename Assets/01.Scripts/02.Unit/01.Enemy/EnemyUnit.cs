@@ -30,7 +30,7 @@ public class EnemyUnit : Unit
             return;
         }
 
-        int currentStage = StageManager.Instance.DifficultyStage + 1;
+        int currentStage = StageManager.Instance.DifficultyStage;
         float stageMaxHp = BalanceFormula.GetEnemyMaxHp(maxHp, currentStage);
         float stageAttackDamage = BalanceFormula.GetEnemyAttackDamage(attackDamage, currentStage);
 

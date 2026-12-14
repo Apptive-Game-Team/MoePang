@@ -58,7 +58,9 @@ public class MainButtonManager : MonoBehaviour
                 return;
             }
 
+            GameManager.Instance.isTestMode = false;
             HabitatModeManager.Instance.IsHabitatBattle = false;
+
             SceneFade.Load(SceneInfo.GetSceneName(SceneType.MatchAndBattle), OnPlaySceneLoaded);
         });
     }

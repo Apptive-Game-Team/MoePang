@@ -125,9 +125,9 @@ public static class BalanceFormula
     
     private const float EnemyStage200HpMultiplier = 5.5f;
     private const float EnemyStage200AttackDamageMultiplier = 4f;
-    private const int EnemyStageScaleBaseStage = 50;
-    private const int EnemyStageScaleStartStage = 51;
-    private const int EnemyStageScaleExtraStartStage = 200;
+    private const int EnemyStageScaleBaseStage = 49;
+    private const int EnemyStageScaleStartStage = 50;
+    private const int EnemyStageScaleExtraStartStage = 199;
     private const int EnemyStageScaleExtraInterval = 50;
     
     /// <summary>
@@ -213,12 +213,12 @@ public static class BalanceFormula
             return 1f;
         }
 
-        if (currentStage % 10 == 0)
+        if (currentStage % 10 == 9)
         {
             return 1.2f;
         }
 
-        if (currentStage % 5 == 0)
+        if (currentStage % 5 == 4)
         {
             return 1.1f;
         }
@@ -254,9 +254,8 @@ public static class BalanceFormula
     
     #region 유닛 소환 가중치 Formula
     
-    private const int EnemySpawnWeightDynamicStartStage = 101;
+    private const int EnemySpawnWeightDynamicStartStage = 100;
     private const int EnemySpawnWeightDynamicInterval = 10;
-    private const int EnemySpawnWeightStartStage = 51;
     private const int EnemySpawnMinimumWeight = 2;
 
     public static int[][] FriendlyTutorialWeights =
@@ -280,7 +279,8 @@ public static class BalanceFormula
     /// </summary>
     public static int[] GetFriendlySpawnWeights(List<FriendlyUnitData> unlockedUnits)
     {
-        int currentStage = StageManager.Instance.CurrentStage;
+        int currentStage = _01.Scripts._00.Manager.GameManager.Instance.IsMatchTutorial
+            ? StageManager.Instance.CurrentStage : StageManager.Instance.DifficultyStage;
         int unlockedCount = unlockedUnits.Count;
 
         int[] result = new int[unlockedCount];
@@ -343,13 +343,13 @@ public static class BalanceFormula
     /// </summary>
     private static int[] GetEnemySpawnBaseWeights(int currentStage)
     {
-        if (currentStage <= 50)
+        if (currentStage <= 49)
         {
             int[] result = new int[9];
 
-            int step = (currentStage <= 3) ? 0 :
-                       (currentStage <= 6) ? 1 :
-                       ((currentStage - 1) * 2 - 1) / 7;
+            int step = (currentStage <= 2) ? 0 :
+                       (currentStage <= 5) ? 1 :
+                       (currentStage * 2 - 1) / 7;
 
             int startIndex = step / 2;
 
@@ -370,10 +370,10 @@ public static class BalanceFormula
 
         return currentStage switch
         {
-            <= 60 => new[] { 18, 16, 14, 13, 12, 10, 8, 6, 3 },
-            <= 70 => new[] { 14, 14, 13, 13, 12, 11, 10, 8, 5 },
-            <= 80 => new[] { 10, 11, 11, 12, 12, 12, 12, 10, 10 },
-            <= 90 => new[] { 7, 8, 9, 10, 11, 12, 13, 14, 16 },
+            <= 59 => new[] { 18, 16, 14, 13, 12, 10, 8, 6, 3 },
+            <= 69 => new[] { 14, 14, 13, 13, 12, 11, 10, 8, 5 },
+            <= 79 => new[] { 10, 11, 11, 12, 12, 12, 12, 10, 10 },
+            <= 89 => new[] { 7, 8, 9, 10, 11, 12, 13, 14, 16 },
             _ => new[] { 4, 5, 6, 7, 9, 11, 14, 18, 26 }
         };
     }
@@ -505,8 +505,8 @@ public static class BalanceFormula
     
     #region 성 체력 업그레이드 스탯/비용 Formula
     private const float EnemyCastleBaseHp = 2000f;
-    private const int EnemyCastleStageScaleStartStage = 51;
-    private const int EnemyCastleStageScaleBaseStage = 50;
+    private const int EnemyCastleStageScaleStartStage = 50;
+    private const int EnemyCastleStageScaleBaseStage = 49;
     private const int castleHpIncreasePerLevel = 10;
     private const int castleHpBaseCost = 100;
     public static int CastleHpIncreasePerLevel => castleHpIncreasePerLevel;
@@ -523,11 +523,11 @@ public static class BalanceFormula
 
         if (currentStage >= EnemyCastleStageScaleStartStage)
         {
-            if (currentStage % 10 == 0)
+            if (currentStage % 10 == 9)
             {
                 hp *= 1.2f;
             }
-            else if (currentStage % 5 == 0)
+            else if (currentStage % 5 == 4)
             {
                 hp *= 1.1f;
             }
@@ -540,8 +540,8 @@ public static class BalanceFormula
 
     #region 장애물 타일 소환 확률 가중치
 
-    private static int currentStageNum = HabitatModeManager.Instance && HabitatModeManager.Instance.IsHabitatBattle
-        ? StageManager.Instance.CurrentHabitatStage + 50 : StageManager.Instance.CurrentStage;
+    private static int currentStageNum => _01.Scripts._00.Manager.GameManager.Instance.IsMatchTutorial
+        ? StageManager.Instance.CurrentStage : StageManager.Instance.DifficultyStage;
     
     public static int[] InitialObstacleWeights =>
         currentStageNum switch

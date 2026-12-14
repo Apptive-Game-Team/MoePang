@@ -14,7 +14,6 @@ namespace _01.Scripts._04.UI.InGame
             {
                 DepthOfField = dof;
             }
-            gameObject.SetActive(false);
         }
 
         protected abstract void OnEnable();
