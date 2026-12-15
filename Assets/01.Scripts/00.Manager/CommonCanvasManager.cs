@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using System.Linq;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -139,18 +138,21 @@ namespace _01.Scripts._00.Manager
             _shopButton = buttons.Find("ReShopButton").GetComponent<Button>();
         }
 
+        public bool CanOpenCombo => debugComboButton || HasClearedStage50;
+
+        public bool CanOpenHabitatMode =>
+            (HabitatModeManager.Instance != null && HabitatModeManager.Instance.DebugHabitat) || HasClearedStage50;
+
+        private static bool HasClearedStage50 =>
+            GameManager.Instance != null &&
+            GameManager.Instance.playData?.MaxStages != null &&
+            GameManager.Instance.playData.MaxStages.TryGetValue(StageType.Normal, out int stage) &&
+            stage >= 50;
+
         private void UpdateButtons()
         {
-            _comboButton.interactable = 
-                debugComboButton ||
-                GameManager.Instance.playData.MaxStages.
-                    Any(stage => 
-                        stage.Key != StageType.Normal && stage.Value >= 5);
-            _habitatModeButton.interactable = 
-                HabitatModeManager.Instance != null && HabitatModeManager.Instance.DebugHabitat ||
-                GameManager.Instance.playData.MaxStages.
-                    Any(stage => 
-                        stage is { Key: StageType.Normal, Value: >= 50 });
+            _comboButton.interactable = CanOpenCombo;
+            _habitatModeButton.interactable = CanOpenHabitatMode;
         }
     }
 }
