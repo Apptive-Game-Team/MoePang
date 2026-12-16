@@ -12767,11 +12767,17 @@ MonoBehaviour:
   - {fileID: 6514481961741375551}
   - {fileID: 2229426373977159979}
   - {fileID: 6925998036277427226}
-  travelOffset: {x: 900, y: 400}
-  enterSpeed: 1800
-  staySpeed: 25
-  stayDuration: 0.6
-  exitSpeed: 2800
+  artwork:
+  - panel: {fileID: 2800000, guid: 7ece18bf2ca80124dbe27285c2bc3c93, type: 3}
+    animals: {fileID: 2800000, guid: bfb344ae1fc88ec428f96a963d718a84, type: 3}
+  - panel: {fileID: 2800000, guid: 7f1ee8d5b8e022d4f901a1e0cd68f048, type: 3}
+    animals: {fileID: 2800000, guid: ed3a54749f17eae428da858ab48d489e, type: 3}
+  - panel: {fileID: 2800000, guid: 0574852e4dfd8714eb61525a8f7c1ea1, type: 3}
+    animals: {fileID: 2800000, guid: 86585c94c40f0d74a8660e39e45c693a, type: 3}
+  - panel: {fileID: 2800000, guid: 6736096dd9079104fb691be4aad737a7, type: 3}
+    animals: {fileID: 2800000, guid: 69a6adca1d4f0a7438b4c040af76c2d5, type: 3}
+  - panel: {fileID: 2800000, guid: 8c0ba914105c92843bb36d7ff13d504c, type: 3}
+    animals: {fileID: 2800000, guid: 873f54c3d8acbb44ebe91c4feb2424eb, type: 3}
 --- !u!1 &1218553512
 GameObject:
   m_ObjectHideFlags: 0
