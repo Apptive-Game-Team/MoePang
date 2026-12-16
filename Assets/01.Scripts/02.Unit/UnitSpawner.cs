@@ -25,11 +25,33 @@ namespace _01.Scripts._02.Unit
         [Header("스폰 위치")]
         [SerializeField] private Transform friendlySpawnPosition;
         [SerializeField] private Transform enemySpawnPosition;
+
+        [Header("소환 Y 조절")]
+        [Tooltip("아군 소환 기준 위치에 더할 월드 Y 값입니다. 양수는 위, 음수는 아래로 이동합니다.")]
+        [SerializeField] private float friendlySpawnYOffset;
+        [Tooltip("적 소환 기준 위치에 더할 월드 Y 값입니다. 양수는 위, 음수는 아래로 이동합니다.")]
+        [SerializeField] private float enemySpawnYOffset;
+        [Tooltip("추가할 랜덤 Y 범위입니다. X는 최소, Y는 최대이며 둘 다 0이면 랜덤 이동이 없습니다.")]
+        [SerializeField] private Vector2 spawnYRandomRange = new(0f, 0.2f);
+
+        [Header("아군 소환 위치 디버그")]
+        [Tooltip("에디터와 Development Build에서만 아군 소환 기준 Y와 랜덤 Y 범위를 빨간 선으로 표시합니다. 플레이 중에도 변경한 값을 따라갑니다.")]
+        [SerializeField] private bool showFriendlySpawnGuide;
+        [Min(0.01f)] [SerializeField] private float friendlySpawnGuideLength = 1.5f;
+        [Min(0.001f)] [SerializeField] private float friendlySpawnGuideWidth = 0.01f;
+        [SerializeField] private Material friendlySpawnGuideMaterial;
+
+        public float FriendlySpawnYOffset => friendlySpawnYOffset;
+        public float EnemySpawnYOffset => enemySpawnYOffset;
+        public Vector2 SpawnYRandomRange => spawnYRandomRange;
     
         public float enemySpawnInterval = 5f;
         private int enemySpawnCount;
 
         private Dictionary<Habitat, List<FriendlyUnitData>> _unlockedUnitsByHabitat;
+        private readonly Vector3[] friendlySpawnGuidePoints = new Vector3[6];
+        private LineRenderer friendlySpawnGuide;
+        private LineRenderer friendlySpawnRangeGuide;
 
         public event Action OnFriendlySpawning;
         public event Action<FriendlyUnit> OnFriendlySpawned;
@@ -37,7 +59,8 @@ namespace _01.Scripts._02.Unit
         private void CreateFriendly(FriendlyUnitData data)
         {
             OnFriendlySpawning?.Invoke();
-            var unit = (FriendlyUnit)UnitPool.Instance.Get(friendlyPrefab, data, friendlySpawnPosition);
+            var unit = (FriendlyUnit)UnitPool.Instance.Get(friendlyPrefab, data, friendlySpawnPosition,
+                friendlySpawnYOffset, spawnYRandomRange);
             // 풀에서 꺼내 활성화하고 데이터 적용까지 끝난 실제 소환 시점입니다.
             OnFriendlySpawned?.Invoke(unit);
         }
@@ -55,6 +78,99 @@ namespace _01.Scripts._02.Unit
 
             if (GameManager.Instance.isTestMode || GameManager.Instance.IsMatchTutorial) return;
             StartCoroutine(SpawnEnemyCoroutine());
+        }
+
+        private void LateUpdate()
+        {
+            bool showGuide = (Application.isEditor || Debug.isDebugBuild) && showFriendlySpawnGuide &&
+                             friendlySpawnPosition != null && friendlySpawnGuideMaterial != null;
+            if (!showGuide)
+            {
+                if (friendlySpawnGuide != null)
+                    friendlySpawnGuide.enabled = false;
+                if (friendlySpawnRangeGuide != null)
+                    friendlySpawnRangeGuide.enabled = false;
+                return;
+            }
+
+            if (friendlySpawnGuide == null)
+                friendlySpawnGuide = CreateFriendlySpawnGuide("FriendlySpawnYGuide", 2, false);
+            if (friendlySpawnRangeGuide == null)
+                friendlySpawnRangeGuide = CreateFriendlySpawnGuide("FriendlySpawnYRangeGuide", 4, true);
+
+            UpdateFriendlySpawnGuidePoints();
+            bool hasRange = !Mathf.Approximately(spawnYRandomRange.x, spawnYRandomRange.y);
+            friendlySpawnRangeGuide.loop = hasRange;
+            friendlySpawnRangeGuide.positionCount = hasRange ? 4 : 2;
+            UpdateFriendlySpawnGuideRenderer(friendlySpawnGuide, 0);
+            UpdateFriendlySpawnGuideRenderer(friendlySpawnRangeGuide, 2);
+        }
+
+        private LineRenderer CreateFriendlySpawnGuide(string objectName, int pointCount, bool loop)
+        {
+            var guideObject = new GameObject(objectName);
+            guideObject.transform.SetParent(transform, false);
+            int battleLayer = LayerMask.NameToLayer("BattleArea");
+            guideObject.layer = battleLayer >= 0 ? battleLayer : gameObject.layer;
+
+            var guide = guideObject.AddComponent<LineRenderer>();
+            guide.useWorldSpace = true;
+            guide.positionCount = pointCount;
+            guide.loop = loop;
+            guide.startColor = Color.red;
+            guide.endColor = Color.red;
+            guide.sortingOrder = 32760;
+            guide.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            guide.receiveShadows = false;
+            return guide;
+        }
+
+        private void UpdateFriendlySpawnGuideRenderer(LineRenderer guide, int firstPoint)
+        {
+            guide.sharedMaterial = friendlySpawnGuideMaterial;
+            guide.startWidth = Mathf.Max(0.001f, friendlySpawnGuideWidth);
+            guide.endWidth = guide.startWidth;
+            for (int i = 0; i < guide.positionCount; i++)
+                guide.SetPosition(i, friendlySpawnGuidePoints[firstPoint + i]);
+            guide.enabled = true;
+        }
+
+        private void OnDisable()
+        {
+            if (friendlySpawnGuide != null)
+                friendlySpawnGuide.enabled = false;
+            if (friendlySpawnRangeGuide != null)
+                friendlySpawnRangeGuide.enabled = false;
+        }
+
+        private void OnDrawGizmos()
+        {
+            if (Application.isPlaying || !enabled || !showFriendlySpawnGuide || friendlySpawnPosition == null)
+                return;
+
+            UpdateFriendlySpawnGuidePoints();
+            Gizmos.color = Color.red;
+            Gizmos.DrawLine(friendlySpawnGuidePoints[0], friendlySpawnGuidePoints[1]);
+            for (int i = 2; i < friendlySpawnGuidePoints.Length; i++)
+                Gizmos.DrawLine(friendlySpawnGuidePoints[i], friendlySpawnGuidePoints[i == 5 ? 2 : i + 1]);
+        }
+
+        private void UpdateFriendlySpawnGuidePoints()
+        {
+            Vector3 origin = friendlySpawnPosition.position + Vector3.up * friendlySpawnYOffset;
+            // 실제 유닛도 Unit.SetData에서 Z=0으로 정렬합니다.
+            origin.z = 0f;
+            Vector3 right = Vector3.right * Mathf.Max(0.01f, friendlySpawnGuideLength);
+            Vector3 lower = origin + Vector3.up * Mathf.Min(spawnYRandomRange.x, spawnYRandomRange.y);
+            Vector3 upper = origin + Vector3.up * Mathf.Max(spawnYRandomRange.x, spawnYRandomRange.y);
+
+            // 기준 Y 가로선과 소환 가능한 최소~최대 Y의 테두리입니다.
+            friendlySpawnGuidePoints[0] = origin;
+            friendlySpawnGuidePoints[1] = origin + right;
+            friendlySpawnGuidePoints[2] = lower;
+            friendlySpawnGuidePoints[3] = lower + right;
+            friendlySpawnGuidePoints[4] = upper + right;
+            friendlySpawnGuidePoints[5] = upper;
         }
 
         /// <summary>
@@ -193,7 +309,8 @@ namespace _01.Scripts._02.Unit
                 return;
             }
 
-            UnitPool.Instance.Get(enemyPrefab, list[unitIndex], enemySpawnPosition);
+            UnitPool.Instance.Get(enemyPrefab, list[unitIndex], enemySpawnPosition,
+                enemySpawnYOffset, spawnYRandomRange);
         }
 
         private void SpawnEnemy()
@@ -204,7 +321,8 @@ namespace _01.Scripts._02.Unit
 
             EnemyUnitData data = SetEnemyData(list);
 
-            UnitPool.Instance.Get(enemyPrefab, data, enemySpawnPosition);
+            UnitPool.Instance.Get(enemyPrefab, data, enemySpawnPosition,
+                enemySpawnYOffset, spawnYRandomRange);
         }
 
         private IEnumerator SpawnEnemyCoroutine()
