@@ -162,7 +162,8 @@ namespace _01.Scripts._10.System.Constraint
         {
             Time.timeScale = 0f;
             
-            HabitatMode type = (HabitatMode)(StageManager.Instance.CurrentStage / 10);
+            int habitatCount = Enum.GetValues(typeof(HabitatMode)).Length;
+            HabitatMode type = (HabitatMode)((StageManager.Instance.CurrentStage / 10) % habitatCount);
             SetHighConstraintText(type);
             highConstraintText.transform.parent.gameObject.SetActive(true);
             
