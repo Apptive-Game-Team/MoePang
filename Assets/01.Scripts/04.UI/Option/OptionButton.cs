@@ -3,12 +3,14 @@ using UnityEngine.UI;
 
 public class OptionButton : MonoBehaviour
 {
+    [SerializeField] private GameObject optionWindowPrefab;
+
     private GameObject optionWindow;
     public void OpenOptions()
     {
         if (optionWindow != null) return;
         SoundManager.Instance.PlaySFX(SFX.SFX2_ButtonClick);
-        optionWindow = Instantiate(Resources.Load<GameObject>("UI/UI_Option"));
+        optionWindow = Instantiate(optionWindowPrefab);
 
         if (this.gameObject != null)
         {
