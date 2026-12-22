@@ -8,7 +8,7 @@ namespace Editor
     public class CustomShaderCreator : EndNameEditAction
     {
         private const string CustomURPUnlitTemplatePath =
-            "Assets/Editor/ShaderTemplates/CustomURPUnlitShader.shader.txt";
+            "Assets/01.Scripts/Editor/ShaderTemplates/CustomURPUnlitShader.shader.txt";
 
         [MenuItem("Assets/Create/Shader/CustomURPUnlit", false, 83)]
         private static void CreateCustomUnlitShader()
