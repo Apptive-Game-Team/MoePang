@@ -1,6 +1,7 @@
 using _01.Scripts._00.Manager;
 using _01.Scripts._08.Utility;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using _01.Scripts._11.HabitatMode;
 
 namespace _01.Scripts._04.UI.InGame
@@ -53,10 +54,7 @@ namespace _01.Scripts._04.UI.InGame
 
             if (GameManager.Instance.isTestMode)
             {
-                StageManager.Instance.StartStage();
-                GameManager.Instance.PlayBattleBGM();
-
-                SceneFade.Load(SceneInfo.GetSceneName(SceneType.MatchAndBattle));
+                SceneFade.Load(SceneInfo.GetSceneName(SceneType.MatchAndBattle), OnBattleSceneLoaded);
                 return;
             }
 
@@ -82,9 +80,7 @@ namespace _01.Scripts._04.UI.InGame
                 }
             }
 
-            StageManager.Instance.StartStage();
-            GameManager.Instance.PlayBattleBGM();
-            SceneFade.Load(SceneInfo.GetSceneName(SceneType.MatchAndBattle));
+            SceneFade.Load(SceneInfo.GetSceneName(SceneType.MatchAndBattle), OnBattleSceneLoaded);
         }
 
         public void RestartButton()
@@ -98,10 +94,14 @@ namespace _01.Scripts._04.UI.InGame
                     return;
                 }
 
-                StageManager.Instance.StartStage();
-                GameManager.Instance.PlayBattleBGM();
-                SceneFade.Load(SceneInfo.GetSceneName(SceneType.MatchAndBattle));
+                SceneFade.Load(SceneInfo.GetSceneName(SceneType.MatchAndBattle), OnBattleSceneLoaded);
             });
+        }
+
+        private static void OnBattleSceneLoaded(Scene scene, LoadSceneMode mode)
+        {
+            StageManager.Instance.StartStage();
+            GameManager.Instance.PlayBattleBGM();
         }
     }
 }

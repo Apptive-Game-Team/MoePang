@@ -342,6 +342,11 @@ namespace _01.Scripts._00.Manager
     public class GameManager : SingletonObject<GameManager>
     {
         [SerializeField] private FriendlyUnitList unitList;
+        [SerializeField] private Material sceneFadeMaterial;
+        [SerializeField] private Texture2D sceneFadeParticleAtlas;
+
+        internal Material SceneFadeMaterial => sceneFadeMaterial;
+        internal Texture2D SceneFadeParticleAtlas => sceneFadeParticleAtlas;
         
         public PlayData playData;
         public CastleData castleData;
@@ -359,6 +364,9 @@ namespace _01.Scripts._00.Manager
         private bool _useSupabase;
         private bool _dataLoaded;
         public bool IsDataLoaded => _dataLoaded;
+        internal int SavedNormalStage => playData?.selectedStage is { Count: > 0 } stages
+            ? stages[(int)StageType.Normal]
+            : 0;
         private readonly System.Threading.SemaphoreSlim _staminaSaveLock = new(1, 1);
 
         public bool isTestMode;
@@ -456,7 +464,41 @@ namespace _01.Scripts._00.Manager
                 LoadLocalData();
             }
 
+            StageManager stageManager = StageManager.Instance;
+            if (stageManager != null)
+            {
+                stageManager.SetStage(SavedNormalStage);
+                stageManager.SetMaxStage(playData.MaxStages.GetValueOrDefault(StageType.Normal, 0));
+            }
+
             _dataLoaded = true;
+        }
+
+        internal async Task SaveStageSelection(StageType stageType, int stage)
+        {
+            int index = (int)stageType;
+            if (!_dataLoaded || isTestMode || playData.selectedStage == null || index < 0 || index >= playData.selectedStage.Count)
+            {
+                return;
+            }
+
+            playData.selectedStage[index] = stage;
+
+            try
+            {
+                if (isLoggedIn)
+                {
+                    await _supabaseDataRepository.SaveSelectedStage(playData, stageType, stage);
+                }
+                else
+                {
+                    SaveLoadManager.Instance.SaveData(playData, "PlayData");
+                }
+            }
+            catch (Exception e)
+            {
+                Debug.LogError($"Could not save the selected {stageType} stage.\n{e}");
+            }
         }
         
         private void LoadLocalData()

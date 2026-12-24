@@ -13,6 +13,7 @@ namespace _01.Scripts._12.Backend
 {
     public class SupabaseDataRepository
     {
+        private readonly System.Threading.SemaphoreSlim _progressSaveLock = new(1, 1);
         private Supabase.Client Client => SupabaseManager.Instance.Client;
 
         private string UserId
@@ -387,8 +388,47 @@ namespace _01.Scripts._12.Backend
         {
             await SavePlayerData(playData.goldAmount, playData.diaAmount, null);
 
-            await SaveProgressData(playData);
+            await _progressSaveLock.WaitAsync();
+            try
+            {
+                await SaveProgressData(playData);
+            }
+            finally
+            {
+                _progressSaveLock.Release();
+            }
+
             await SaveStageData(playData);
+        }
+
+        public async Task SaveSelectedStage(PlayData playData, StageType stageType, int stage)
+        {
+            string userId = UserId;
+            int index = (int)stageType;
+
+            await _progressSaveLock.WaitAsync();
+            try
+            {
+                if (Client.Auth.CurrentUser?.Id != userId || playData.selectedStage[index] != stage)
+                {
+                    return;
+                }
+
+                var response = await Client.From<PlayerProgressModel>()
+                    .Where(row => row.UserId == userId)
+                    .Where(row => row.StageType == index)
+                    .Set(row => row.SelectedStage, stage)
+                    .Update();
+
+                if (response.Models == null || response.Models.Count != 1)
+                {
+                    throw new InvalidOperationException("Expected one player progress row when saving a stage selection.");
+                }
+            }
+            finally
+            {
+                _progressSaveLock.Release();
+            }
         }
 
 

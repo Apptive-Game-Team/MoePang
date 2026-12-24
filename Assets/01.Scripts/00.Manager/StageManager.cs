@@ -89,6 +89,7 @@ public class StageManager : SingletonObject<StageManager>
     public void AddStage(int num)
     {
         CurrentStage += num;
+        _ = GameManager.Instance?.SaveStageSelection(StageType.Normal, CurrentStage);
     }
 
     public void SetUsedTile(int num)
@@ -201,6 +202,11 @@ public class StageManager : SingletonObject<StageManager>
     public void AddHabitatStage(HabitatMode mode, int num)
     {
         SetHabitatStage(mode, GetHabitatStage(mode) + num);
+        GameManager gameManager = GameManager.Instance;
+        if (gameManager != null)
+        {
+            _ = gameManager.SaveStageSelection(gameManager.GetStageTypeWithHabitat(mode), GetHabitatStage(mode));
+        }
     }
 
     public void SetMaxHabitatStage(HabitatMode mode, int stage)
