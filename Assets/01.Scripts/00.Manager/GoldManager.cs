@@ -46,7 +46,7 @@ public class GoldManager : SingletonObject<GoldManager>
 
     public void AddStageClearedGold()
     {
-        if (GameManager.Instance.isTestMode)
+        if (GameManager.Instance.SuppressStageClearProgress)
         {
             return;
         }
@@ -80,7 +80,7 @@ public class GoldManager : SingletonObject<GoldManager>
     
     public int AddStageClearedDia()
     {
-        if (GameManager.Instance.isTestMode)
+        if (GameManager.Instance.SuppressStageClearProgress)
         {
             return 0;
         }
