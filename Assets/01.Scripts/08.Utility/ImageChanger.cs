@@ -1,3 +1,4 @@
+using _01.Scripts._00.Manager;
 using _01.Scripts._08.Utility;
 using _01.Scripts._11.HabitatMode;
 using UnityEngine;
@@ -154,19 +155,27 @@ public class ImageChanger : SingletonObject<ImageChanger>
         }
     }
 
-    private void ApplyBattleImages(Scene scene)
+    internal static Habitat GetBattleHabitat()
     {
-        Habitat habitat = GetHabitatForStage(StageManager.Instance != null
-            ? StageManager.Instance.CurrentStage
-            : 0);
-
         HabitatModeManager habitatMode = HabitatModeManager.Instance;
         if (habitatMode != null && habitatMode.IsHabitatBattle)
         {
-            habitat = (Habitat)habitatMode.HabitatMode;
+            return (Habitat)habitatMode.HabitatMode;
         }
 
-        ChangableImageData.HabitatImages images = imageData.GetImages(habitat);
+        return GetNormalStageHabitat();
+    }
+
+    internal static Habitat GetNormalStageHabitat(bool useSavedStage = false)
+    {
+        StageManager stageManager = useSavedStage ? null : StageManager.Instance;
+        int stage = stageManager != null ? stageManager.CurrentStage : GameManager.Instance?.SavedNormalStage ?? 0;
+        return GetHabitatForStage(stage);
+    }
+
+    private void ApplyBattleImages(Scene scene)
+    {
+        ChangableImageData.HabitatImages images = imageData.GetImages(GetBattleHabitat());
         if (images == null)
         {
             return;
