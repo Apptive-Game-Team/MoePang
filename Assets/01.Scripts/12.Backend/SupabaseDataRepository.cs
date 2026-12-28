@@ -13,6 +13,7 @@ namespace _01.Scripts._12.Backend
 {
     public class SupabaseDataRepository
     {
+        private readonly System.Threading.SemaphoreSlim _progressSaveLock = new(1, 1);
         private Supabase.Client Client => SupabaseManager.Instance.Client;
 
         private string UserId
@@ -387,10 +388,116 @@ namespace _01.Scripts._12.Backend
         {
             await SavePlayerData(playData.goldAmount, playData.diaAmount, null);
 
-            await SaveProgressData(playData);
+            await _progressSaveLock.WaitAsync();
+            try
+            {
+                await SaveProgressData(playData);
+            }
+            finally
+            {
+                _progressSaveLock.Release();
+            }
+
             await SaveStageData(playData);
         }
 
+        public async Task SaveSelectedStage(PlayData playData, StageType stageType, int stage)
+        {
+            string userId = UserId;
+            int index = (int)stageType;
+
+            await _progressSaveLock.WaitAsync();
+            try
+            {
+                if (Client.Auth.CurrentUser?.Id != userId || playData.selectedStage[index] != stage)
+                {
+                    return;
+                }
+
+                var response = await Client.From<PlayerProgressModel>()
+                    .Where(row => row.UserId == userId)
+                    .Where(row => row.StageType == index)
+                    .Set(row => row.SelectedStage, stage)
+                    .Update();
+
+                if (response.Models == null || response.Models.Count != 1)
+                {
+                    throw new InvalidOperationException("Expected one player progress row when saving a stage selection.");
+                }
+            }
+            finally
+            {
+                _progressSaveLock.Release();
+            }
+        }
+
+#if UNITY_EDITOR
+        public async Task EditNormalProgressForTesting(
+            string testAccountId,
+            Func<PlayerProgressModel, (int MaxStage, int? SelectedStage)?> plan,
+            Action<PlayerProgressModel> apply)
+        {
+            const int normalMode = (int)StageType.Normal;
+            await _progressSaveLock.WaitAsync();
+            try
+            {
+                if (Client.Auth.CurrentUser?.Id != testAccountId || Client.Auth.CurrentSession == null)
+                {
+                    throw new InvalidOperationException("등록한 테스트 계정으로 로그인해야 합니다.");
+                }
+
+                var response = await Client.From<PlayerProgressModel>()
+                    .Where(row => row.UserId == testAccountId)
+                    .Where(row => row.StageType == normalMode)
+                    .Get();
+                if (response.Models == null || response.Models.Count != 1)
+                {
+                    throw new InvalidOperationException("일반 모드 서버 진행도 행을 하나만 찾을 수 있어야 합니다.");
+                }
+
+                PlayerProgressModel current = response.Models[0];
+                if (Client.Auth.CurrentUser?.Id != testAccountId || Client.Auth.CurrentSession == null)
+                {
+                    throw new InvalidOperationException("작업 중 로그인 계정이 변경되었습니다.");
+                }
+
+                var change = plan(current);
+                if (change.HasValue)
+                {
+                    int currentMax = current.MaxStage;
+                    int targetMax = change.Value.MaxStage;
+                    int? targetSelection = change.Value.SelectedStage;
+                    var query = Client.From<PlayerProgressModel>()
+                        .Where(row => row.UserId == testAccountId)
+                        .Where(row => row.StageType == normalMode)
+                        .Where(row => row.MaxStage == currentMax)
+                        .Set(row => row.MaxStage, targetMax);
+                    if (targetSelection.HasValue)
+                    {
+                        int currentSelection = current.SelectedStage;
+                        int selection = targetSelection.Value;
+                        query = query.Where(row => row.SelectedStage == currentSelection)
+                            .Set(row => row.SelectedStage, selection);
+                    }
+
+                    var updated = await query.Update();
+                    if (updated.Models == null || updated.Models.Count != 1 || updated.Models[0].MaxStage != targetMax ||
+                        (targetSelection.HasValue && updated.Models[0].SelectedStage != targetSelection.Value))
+                    {
+                        throw new InvalidOperationException("서버 진행도 변경을 확인하지 못했습니다. 계정 상태를 확인하고 다시 시도하세요.");
+                    }
+
+                    current = updated.Models[0];
+                }
+
+                apply(current);
+            }
+            finally
+            {
+                _progressSaveLock.Release();
+            }
+        }
+#endif
 
         public async Task SaveCastleData(CastleData castleData, PlayData playData)
         {

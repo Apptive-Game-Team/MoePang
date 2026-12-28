@@ -36,7 +36,7 @@ namespace _01.Scripts._04.UI.InGame
 
             stageManager.StopStage();
 
-            if (gameManager.isTestMode)
+            if (gameManager.SuppressStageClearProgress)
             {
                 Time.timeScale = 0f;
 

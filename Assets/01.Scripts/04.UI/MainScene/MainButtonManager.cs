@@ -117,7 +117,7 @@ public class MainButtonManager : MonoBehaviour
         RefreshStageUI();
     }
 
-    private void RefreshStageUI()
+    internal void RefreshStageUI()
     {
         if (stageText != null)
         {
