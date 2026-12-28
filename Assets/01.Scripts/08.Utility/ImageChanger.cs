@@ -1,3 +1,4 @@
+using _01.Scripts._00.Manager;
 using _01.Scripts._08.Utility;
 using _01.Scripts._11.HabitatMode;
 using UnityEngine;
@@ -8,17 +9,19 @@ using UnityEngine.UI;
 public class ImageChanger : SingletonObject<ImageChanger>
 {
     private const string DataResourcePath = "ScriptableObjects/07.Background/ChangableImageData";
+    private const string DioramaResourcePath = "ScriptableObjects/07.Background/DioramaData";
     private const int StagesPerHabitat = 10;
     private const int HabitatCount = 5;
 
     [SerializeField] private ChangableImageData imageData;
+    [SerializeField] private DioramaData dioramaData;
 
     private SpriteRenderer changedBackground;
     private Sprite originalBackgroundSprite;
     private Sprite generatedBattleSprite;
     private Texture2D generatedBattleTexture;
 
-    // 씬에 따로 배치하지 않아도 설명 씬과 전투 씬의 이미지를 적용합니다.
+    // 씬에 따로 배치하지 않아도 메인 씬, 설명 씬과 전투 씬의 이미지를 적용합니다.
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     private static void Initialize()
     {
@@ -39,6 +42,11 @@ public class ImageChanger : SingletonObject<ImageChanger>
         if (imageData == null)
         {
             imageData = Resources.Load<ChangableImageData>(DataResourcePath);
+        }
+
+        if (dioramaData == null)
+        {
+            dioramaData = Resources.Load<DioramaData>(DioramaResourcePath);
         }
 
         if (imageData == null)
@@ -89,6 +97,13 @@ public class ImageChanger : SingletonObject<ImageChanger>
 
     private void RefreshSceneImages(Scene scene)
     {
+        if (scene.name == SceneInfo.GetSceneName(SceneType.Main))
+        {
+            ApplyMainStageImages(StageManager.Instance != null ? StageManager.Instance.CurrentStage : 0,
+                FindSceneComponent<Image>(scene, "StageImage"));
+            return;
+        }
+
         if (imageData == null)
         {
             return;
@@ -115,19 +130,52 @@ public class ImageChanger : SingletonObject<ImageChanger>
         return (Habitat)((Mathf.Max(0, stageIndex) / StagesPerHabitat) % HabitatCount);
     }
 
-    private void ApplyBattleImages(Scene scene)
+    /// <summary>선택한 스테이지에 맞는 메인 배경과 디오라마를 적용합니다.</summary>
+    /// <param name="stageIndex">StageManager.CurrentStage와 동일한 0부터 시작하는 값입니다.</param>
+    public void ApplyMainStageImages(int stageIndex, Image dioramaImage)
     {
-        Habitat habitat = GetHabitatForStage(StageManager.Instance != null
-            ? StageManager.Instance.CurrentStage
-            : 0);
+        Habitat habitat = GetHabitatForStage(stageIndex);
+        Scene scene = dioramaImage != null
+            ? dioramaImage.gameObject.scene
+            : SceneManager.GetSceneByName(SceneInfo.GetSceneName(SceneType.Main));
 
+        Sprite background = imageData != null ? imageData.GetImages(habitat)?.MainBackground : null;
+        if (scene.IsValid() && scene.isLoaded)
+        {
+            ApplyCommonCanvasBackground(scene, background);
+        }
+
+        if (dioramaImage != null && dioramaData != null)
+        {
+            Sprite diorama = dioramaData.GetSprite(habitat, Mathf.Max(0, stageIndex) % StagesPerHabitat);
+            if (diorama != null)
+            {
+                dioramaImage.sprite = diorama;
+            }
+        }
+    }
+
+    internal static Habitat GetBattleHabitat()
+    {
         HabitatModeManager habitatMode = HabitatModeManager.Instance;
         if (habitatMode != null && habitatMode.IsHabitatBattle)
         {
-            habitat = (Habitat)habitatMode.HabitatMode;
+            return (Habitat)habitatMode.HabitatMode;
         }
 
-        ChangableImageData.HabitatImages images = imageData.GetImages(habitat);
+        return GetNormalStageHabitat();
+    }
+
+    internal static Habitat GetNormalStageHabitat(bool useSavedStage = false)
+    {
+        StageManager stageManager = useSavedStage ? null : StageManager.Instance;
+        int stage = stageManager != null ? stageManager.CurrentStage : GameManager.Instance?.SavedNormalStage ?? 0;
+        return GetHabitatForStage(stage);
+    }
+
+    private void ApplyBattleImages(Scene scene)
+    {
+        ChangableImageData.HabitatImages images = imageData.GetImages(GetBattleHabitat());
         if (images == null)
         {
             return;
@@ -222,6 +270,16 @@ public class ImageChanger : SingletonObject<ImageChanger>
             return;
         }
 
+        ApplyCommonCanvasBackground(scene, images.DescriptionBackground);
+    }
+
+    private static void ApplyCommonCanvasBackground(Scene scene, Sprite sprite)
+    {
+        if (sprite == null)
+        {
+            return;
+        }
+
         // CommonCanvas는 Canvas 컴포넌트 없이 하위 Canvas들을 묶는 오브젝트입니다.
         Transform commonCanvas = FindSceneComponent<Transform>(scene, "CommonCanvas");
         Transform background = commonCanvas != null
@@ -229,7 +287,7 @@ public class ImageChanger : SingletonObject<ImageChanger>
             : null;
         if (background != null && background.TryGetComponent(out Image image))
         {
-            image.sprite = images.DescriptionBackground;
+            image.sprite = sprite;
         }
     }
 

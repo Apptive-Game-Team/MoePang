@@ -4,7 +4,6 @@ using _01.Scripts._11.HabitatMode;
 using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;
-using System.Collections.Generic;
 using UnityEngine.UI;
 using UnityEngine.Localization.Settings;
 
@@ -19,7 +18,6 @@ public class MainButtonManager : MonoBehaviour
 
     [Header("화면 이미지")] 
     [SerializeField] private Image stageImage;
-    [SerializeField] private List<Sprite> diorama = new List<Sprite>();
 
     [Header("텍스트")] 
     [SerializeField] private TextMeshProUGUI chapterText;
@@ -119,7 +117,7 @@ public class MainButtonManager : MonoBehaviour
         RefreshStageUI();
     }
 
-    private void RefreshStageUI()
+    internal void RefreshStageUI()
     {
         if (stageText != null)
         {
@@ -141,7 +139,7 @@ public class MainButtonManager : MonoBehaviour
             nextButton.SetActive(StageManager.Instance.CurrentStage < StageManager.Instance.MaxStage);
         }
 
-        SetDioramaImage();
+        ImageChanger.Instance?.ApplyMainStageImages(StageManager.Instance.CurrentStage, stageImage);
     }
 
     private string GetChapterName(int stage)
@@ -160,16 +158,5 @@ public class MainButtonManager : MonoBehaviour
             .GetLocalizedString("LocalizationDataTable", key);
 
         return $"<color={color}>{name}</color>";
-    }
-
-    private void SetDioramaImage()
-    {
-        if (stageImage == null || diorama == null || diorama.Count == 0)
-        {
-            return;
-        }
-
-        int index = StageManager.Instance.CurrentStage % diorama.Count;
-        stageImage.sprite = diorama[index];
     }
 }

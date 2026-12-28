@@ -342,6 +342,11 @@ namespace _01.Scripts._00.Manager
     public class GameManager : SingletonObject<GameManager>
     {
         [SerializeField] private FriendlyUnitList unitList;
+        [SerializeField] private Material sceneFadeMaterial;
+        [SerializeField] private Texture2D sceneFadeParticleAtlas;
+
+        internal Material SceneFadeMaterial => sceneFadeMaterial;
+        internal Texture2D SceneFadeParticleAtlas => sceneFadeParticleAtlas;
         
         public PlayData playData;
         public CastleData castleData;
@@ -359,9 +364,40 @@ namespace _01.Scripts._00.Manager
         private bool _useSupabase;
         private bool _dataLoaded;
         public bool IsDataLoaded => _dataLoaded;
+#if UNITY_EDITOR
+        public SupabaseDataRepository StageTestRepository => _useSupabase && IsDataLoaded ? _supabaseDataRepository : null;
+
+        public void ApplyStageTestProgress(PlayerProgressModel progress)
+        {
+            playData.MaxStages[StageType.Normal] = progress.MaxStage;
+            playData.selectedStage[(int)StageType.Normal] = progress.SelectedStage;
+
+            StageManager stageManager = StageManager.Instance;
+            if (stageManager != null)
+            {
+                stageManager.SetMaxStage(progress.MaxStage);
+                stageManager.SetStage(progress.SelectedStage);
+            }
+
+            MainButtonManager lobby = FindFirstObjectByType<MainButtonManager>();
+            if (lobby != null)
+            {
+                lobby.RefreshStageUI();
+            }
+        }
+#endif
+        internal int SavedNormalStage => playData?.selectedStage is { Count: > 0 } stages
+            ? stages[(int)StageType.Normal]
+            : 0;
         private readonly System.Threading.SemaphoreSlim _staminaSaveLock = new(1, 1);
 
         public bool isTestMode;
+#if UNITY_EDITOR
+        private bool _isStageProgressTestBattle;
+        public bool SuppressStageClearProgress => isTestMode || _isStageProgressTestBattle;
+#else
+        public bool SuppressStageClearProgress => isTestMode;
+#endif
         public Sprite googleAvatarSprite;
         [Tooltip("스테이지 진입 시 매치/전투 튜토리얼을 활성화합니다.")]
         [FormerlySerializedAs("isTutorial")]
@@ -412,8 +448,48 @@ namespace _01.Scripts._00.Manager
 
         private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
         {
+#if UNITY_EDITOR
+            if (mode == LoadSceneMode.Single)
+            {
+                _isStageProgressTestBattle = IsStageProgressTestBattle(scene);
+            }
+#endif
             PlayBGMForScene(scene.name);
         }
+
+#if UNITY_EDITOR
+        private bool IsStageProgressTestBattle(Scene scene)
+        {
+            if (scene.name != SceneInfo.GetSceneName(SceneType.MatchAndBattle) || !isLoggedIn ||
+                (HabitatModeManager.Instance != null && HabitatModeManager.Instance.IsHabitatBattle))
+            {
+                return false;
+            }
+
+            SupabaseManager manager = SupabaseManager.Instance;
+            string account = manager != null ? manager.Client?.Auth.CurrentUser?.Id : null;
+            if (string.IsNullOrEmpty(account) || account != StageProgressTestSnapshot.RegisteredAccount)
+            {
+                return false;
+            }
+
+            StageManager stageManager = StageManager.Instance;
+            if (stageManager == null)
+            {
+                return false;
+            }
+
+            try
+            {
+                return StageProgressTestSnapshot.Load(account)?.IncludesStage(stageManager.CurrentStage) == true;
+            }
+            catch (Exception exception)
+            {
+                Debug.LogError($"테스트 해금 기록을 읽을 수 없어 이번 전투 결과를 저장하지 않습니다. ({exception.GetType().Name})", this);
+                return true;
+            }
+        }
+#endif
         
         public async Task LoadData()
         {
@@ -456,7 +532,41 @@ namespace _01.Scripts._00.Manager
                 LoadLocalData();
             }
 
+            StageManager stageManager = StageManager.Instance;
+            if (stageManager != null)
+            {
+                stageManager.SetStage(SavedNormalStage);
+                stageManager.SetMaxStage(playData.MaxStages.GetValueOrDefault(StageType.Normal, 0));
+            }
+
             _dataLoaded = true;
+        }
+
+        internal async Task SaveStageSelection(StageType stageType, int stage)
+        {
+            int index = (int)stageType;
+            if (!_dataLoaded || isTestMode || playData.selectedStage == null || index < 0 || index >= playData.selectedStage.Count)
+            {
+                return;
+            }
+
+            playData.selectedStage[index] = stage;
+
+            try
+            {
+                if (isLoggedIn)
+                {
+                    await _supabaseDataRepository.SaveSelectedStage(playData, stageType, stage);
+                }
+                else
+                {
+                    SaveLoadManager.Instance.SaveData(playData, "PlayData");
+                }
+            }
+            catch (Exception e)
+            {
+                Debug.LogError($"Could not save the selected {stageType} stage.\n{e}");
+            }
         }
         
         private void LoadLocalData()
@@ -649,7 +759,7 @@ namespace _01.Scripts._00.Manager
 
         public async void SavePlayData()
         {
-            if (isTestMode)
+            if (SuppressStageClearProgress)
             {
                 return;
             }

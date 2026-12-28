@@ -312,7 +312,7 @@ public sealed class LobbyTabs : MonoBehaviour
 
     private static void SetInput(Page page, bool allowed)
     {
-        page.content.interactable = allowed;
+        page.content.interactable = true;
         page.content.blocksRaycasts = allowed;
     }
 

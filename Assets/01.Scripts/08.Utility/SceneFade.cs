@@ -1,9 +1,11 @@
 using System;
 using System.Collections;
+using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 using UnityEngine.Localization;
+using _01.Scripts._00.Manager;
 
 namespace _01.Scripts._08.Utility
 {
@@ -12,28 +14,37 @@ namespace _01.Scripts._08.Utility
     {
         private const float CoverSeconds = 0.25f;
         private const float RevealSeconds = 0.30f;
+        private const float HabitatHoldSeconds = 0.80f;
 
         private static readonly Color FadeColor = new Color32(166, 204, 142, 255);
+        private static readonly Color32 LoadingColor = new Color32(255, 248, 222, 255);
+        private static readonly int FrontId = Shader.PropertyToID("_Front");
+        private static readonly int DirectionId = Shader.PropertyToID("_Direction");
+        private static readonly int SolidId = Shader.PropertyToID("_Solid");
+        private static readonly int ElapsedId = Shader.PropertyToID("_Elapsed");
+        private static readonly string[] HabitatKeywords =
+        {
+            "HABITAT_OCEAN", "HABITAT_DESERT", "HABITAT_FOREST", "HABITAT_POLAR",
+        };
 
         private static SceneFade _instance;
         private CanvasGroup _cover;
-        private RawImage[] _foliage;
-        private float _foliageProgress;
+        private RawImage _surface;
+        private Material _habitatMaterial;
+        private HabitatTransitionParticles _particles;
+        private bool _isHabitatWipe;
+        private bool _opening;
+        private bool _fullyCovered;
+        private float _wipeProgress;
         private RectTransform _loading;
         private CanvasGroup _loadingGroup;
         private Text _loadingLabel;
+        private TextMeshProUGUI _habitatLabel;
         private LocalizedString _loadingString;
-        private readonly RectTransform[] _loadingDots = new RectTransform[3];
+        private LocalizedTmpFont _loadingFont;
+        private Color32 _habitatOutline;
+        private readonly Text[] _loadingDots = new Text[3];
         private float _loadingStartTime;
-
-        private static readonly Vector2[] FoliageOrigins =
-        {
-            new Vector2(-0.06f, 0.83f), new Vector2(0.03f, 0.68f),
-            new Vector2(-0.09f, 0.43f), new Vector2(0.07f, 0.22f),
-            new Vector2(0.18f, 0.91f), new Vector2(0.65f, 0.82f),
-            new Vector2(0.74f, 0.56f), new Vector2(0.70f, 0.31f),
-            new Vector2(0.54f, 0.13f), new Vector2(0.81f, 0.08f),
-        };
 
         public static bool IsTransitioning => _instance != null && _instance._cover.blocksRaycasts;
 
@@ -57,12 +68,17 @@ namespace _01.Scripts._08.Utility
                 DontDestroyOnLoad(root);
             }
 
-            _instance._foliageProgress = 0f;
-            _instance._cover.blocksRaycasts = true;
-            _instance.UpdateFoliage();
-            _instance._loadingStartTime = Time.unscaledTime;
-            _instance.UpdateLoading();
-            _instance.StartCoroutine(_instance.Transition(sceneName, onLoaded, onFailed));
+            string sceneFile = System.IO.Path.GetFileName(sceneName);
+            string expectedName = sceneFile.EndsWith(".unity", StringComparison.OrdinalIgnoreCase)
+                ? System.IO.Path.GetFileNameWithoutExtension(sceneFile)
+                : sceneFile;
+            bool isBattle = expectedName == SceneInfo.GetSceneName(SceneType.MatchAndBattle);
+            bool fromTitle = SceneManager.GetActiveScene().name == SceneInfo.GetSceneName(SceneType.Title);
+            Habitat habitat = isBattle
+                ? ImageChanger.GetBattleHabitat()
+                : ImageChanger.GetNormalStageHabitat(useSavedStage: fromTitle);
+            _instance.BeginTransition(habitat);
+            _instance.StartCoroutine(_instance.Transition(sceneName, expectedName, onLoaded, onFailed));
             return true;
         }
 
@@ -76,38 +92,124 @@ namespace _01.Scripts._08.Utility
             _cover.alpha = 0f;
             _cover.blocksRaycasts = false;
 
-            var surface = new GameObject("Fade Surface", typeof(RectTransform), typeof(Image));
-            var image = surface.GetComponent<Image>();
-            RectTransform rect = image.rectTransform;
+            var surface = new GameObject("Fade Surface", typeof(RectTransform), typeof(RawImage));
+            _surface = surface.GetComponent<RawImage>();
+            Stretch(_surface.rectTransform);
+            _surface.enabled = false;
+
+            var particles = new GameObject("Habitat Wipe Particles", typeof(RectTransform), typeof(HabitatTransitionParticles));
+            _particles = particles.GetComponent<HabitatTransitionParticles>();
+            _particles.raycastTarget = false;
+            Stretch(_particles.rectTransform);
+            particles.SetActive(false);
+
+            CreateLoading();
+        }
+
+        private void Stretch(RectTransform rect)
+        {
             rect.SetParent(transform, false);
             rect.anchorMin = Vector2.zero;
             rect.anchorMax = Vector2.one;
             rect.offsetMin = Vector2.zero;
             rect.offsetMax = Vector2.zero;
-            image.color = FadeColor;
-            CreateFoliage();
-            CreateLoading();
         }
 
-        private void CreateFoliage()
+        private void BeginTransition(Habitat habitat)
         {
-            var leaf = Resources.Load<Texture2D>("SceneFade/Leaf");
-            var grass = Resources.Load<Texture2D>("SceneFade/Grass");
-            if (leaf == null || grass == null)
+            _isHabitatWipe = PrepareHabitatMaterial();
+            _opening = false;
+            _fullyCovered = false;
+            _wipeProgress = 0f;
+            _loadingStartTime = Time.unscaledTime;
+
+            _surface.material = _isHabitatWipe ? _habitatMaterial : null;
+            _surface.color = _isHabitatWipe ? Color.white : FadeColor;
+            _cover.alpha = _isHabitatWipe ? 1f : 0f;
+            _cover.blocksRaycasts = true;
+            _surface.enabled = true;
+            _particles.gameObject.SetActive(_isHabitatWipe);
+            _loadingLabel.enabled = !_isHabitatWipe;
+            _habitatLabel.enabled = _isHabitatWipe;
+
+            if (_isHabitatWipe)
             {
-                return;
+                SetHabitatStyle(habitat);
+                UpdateWipe(0f);
+            }
+            else
+            {
+                SetDotColor(LoadingColor);
             }
 
-            _foliage = new RawImage[FoliageOrigins.Length];
-            for (int index = 0; index < _foliage.Length; index++)
-            {
-                var item = new GameObject("Wind Foliage", typeof(RectTransform), typeof(RawImage));
-                item.transform.SetParent(transform, false);
+            UpdateLoading(0f);
+        }
 
-                RawImage graphic = item.GetComponent<RawImage>();
-                graphic.texture = index % 3 == 1 ? grass : leaf;
-                graphic.raycastTarget = false;
-                _foliage[index] = graphic;
+        private bool PrepareHabitatMaterial()
+        {
+            if (_habitatMaterial != null)
+            {
+                return true;
+            }
+
+            GameManager gameManager = GameManager.Instance;
+            Material material = gameManager != null ? gameManager.SceneFadeMaterial : null;
+            Texture2D atlas = gameManager != null ? gameManager.SceneFadeParticleAtlas : null;
+            if (material == null || !material.shader.isSupported || atlas == null)
+            {
+                Debug.LogError("SceneFade: Habitat transition material or particle atlas is unavailable.", this);
+                return false;
+            }
+
+            _habitatMaterial = new Material(material);
+            _particles.texture = atlas;
+            return true;
+        }
+
+        private void SetHabitatStyle(Habitat habitat)
+        {
+            int keyword = habitat switch
+            {
+                Habitat.Ocean => 0,
+                Habitat.Desert => 1,
+                Habitat.Forest => 2,
+                Habitat.Polar => 3,
+                _ => -1,
+            };
+
+            for (int i = 0; i < HabitatKeywords.Length; i++)
+            {
+                if (i == keyword)
+                {
+                    _habitatMaterial.EnableKeyword(HabitatKeywords[i]);
+                }
+                else
+                {
+                    _habitatMaterial.DisableKeyword(HabitatKeywords[i]);
+                }
+            }
+
+            (Color32 ink, Color32 outline) = habitat switch
+            {
+                Habitat.Ocean => (new Color32(208, 251, 252, 255), new Color32(13, 66, 107, 255)),
+                Habitat.Desert => (new Color32(255, 231, 165, 255), new Color32(105, 49, 26, 255)),
+                Habitat.Forest => (new Color32(219, 251, 181, 255), new Color32(23, 58, 33, 255)),
+                Habitat.Polar => (new Color32(230, 245, 255, 255), new Color32(59, 78, 132, 255)),
+                _ => (new Color32(255, 250, 204, 255), new Color32(63, 103, 37, 255)),
+            };
+
+            _habitatLabel.color = ink;
+            _habitatOutline = outline;
+            UpdateLabelOutline();
+            SetDotColor(ink);
+            _particles.Begin(habitat, ink);
+        }
+
+        private void SetDotColor(Color32 color)
+        {
+            foreach (Text dot in _loadingDots)
+            {
+                dot.color = color;
             }
         }
 
@@ -118,39 +220,22 @@ namespace _01.Scripts._08.Utility
                 return;
             }
 
-            _foliageProgress = Mathf.Min(1f, _foliageProgress + Time.unscaledDeltaTime / 1.15f);
-            UpdateFoliage();
-            UpdateLoading();
+            float elapsed = Time.unscaledTime - _loadingStartTime;
+            if (_isHabitatWipe)
+            {
+                UpdateWipe(elapsed);
+            }
+
+            UpdateLoading(elapsed);
         }
 
-        private void UpdateFoliage()
+        private void UpdateWipe(float elapsed)
         {
-            if (_foliage == null)
-            {
-                return;
-            }
-
-            float screenHeight = ((RectTransform)transform).rect.height;
-            for (int index = 0; index < _foliage.Length; index++)
-            {
-                RawImage graphic = _foliage[index];
-                RectTransform rect = graphic.rectTransform;
-                float t = _foliageProgress;
-                float angle = index * 1.37f + t * 8f;
-                Vector2 point = FoliageOrigins[index] + new Vector2(
-                    t * (0.30f + index % 3 * 0.075f),
-                    t * 0.12f + Mathf.Sin(angle) * 0.023f);
-
-                rect.anchorMin = point;
-                rect.anchorMax = point;
-                rect.anchoredPosition = Vector2.zero;
-                rect.sizeDelta = Vector2.one * screenHeight * (0.018f + index % 4 * 0.0045f);
-                rect.localRotation = Quaternion.Euler(0f, 0f, -37f + Mathf.Sin(angle) * 65f);
-
-                Color color = index % 3 == 0 ? new Color32(245, 245, 192, 255) : new Color32(80, 132, 77, 255);
-                color.a = (index % 3 == 0 ? 0.64f : 0.50f) * (1f - Mathf.SmoothStep(0f, 1f, (t - 0.7f) / 0.3f));
-                graphic.color = color;
-            }
+            _habitatMaterial.SetFloat(FrontId, Mathf.Lerp(-.34f, 1.34f, _wipeProgress));
+            _habitatMaterial.SetFloat(DirectionId, _opening ? -1f : 1f);
+            _habitatMaterial.SetFloat(SolidId, _fullyCovered ? 1f : 0f);
+            _habitatMaterial.SetFloat(ElapsedId, elapsed);
+            _particles.SetFrame(elapsed, _wipeProgress, _opening);
         }
 
         private void CreateLoading()
@@ -167,16 +252,31 @@ namespace _01.Scripts._08.Utility
             Font font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             RectTransform label = CreateLoadingText("Loading Label", "Loading", font, 33);
             _loadingLabel = label.GetComponent<Text>();
-            _loadingString = new LocalizedString("LocalizationDataTable", "Loading");
-            _loadingString.StringChanged += UpdateLoadingLabel;
             label.anchoredPosition = new Vector2(0f, 8f);
             var outline = label.gameObject.AddComponent<Outline>();
             outline.effectColor = new Color32(72, 97, 67, 255);
             outline.effectDistance = new Vector2(1f, -1f);
 
+            var habitatLabel = new GameObject("Habitat Loading Label", typeof(RectTransform), typeof(TextMeshProUGUI));
+            _habitatLabel = habitatLabel.GetComponent<TextMeshProUGUI>();
+            _habitatLabel.rectTransform.SetParent(_loading, false);
+            _habitatLabel.rectTransform.sizeDelta = new Vector2(280f, 60f);
+            _habitatLabel.rectTransform.anchoredPosition = new Vector2(0f, 7.2f);
+            _habitatLabel.alignment = TextAlignmentOptions.Center;
+            _habitatLabel.fontStyle = FontStyles.Bold;
+            _habitatLabel.fontSize = 32.4f;
+            _habitatLabel.text = "Loading";
+            _habitatLabel.raycastTarget = false;
+            _habitatLabel.enabled = false;
+
+            _loadingString = new LocalizedString("LocalizationDataTable", "Loading");
+            _loadingString.StringChanged += UpdateLoadingLabel;
+            _loadingFont = new LocalizedTmpFont { TableReference = "FontAssets", TableEntryReference = "Regular" };
+            _loadingFont.AssetChanged += UpdateLoadingFont;
+
             for (int index = 0; index < _loadingDots.Length; index++)
             {
-                _loadingDots[index] = CreateLoadingText("Loading Dot", "•", font, 22);
+                _loadingDots[index] = CreateLoadingText("Loading Dot", "•", font, 22).GetComponent<Text>();
             }
         }
 
@@ -186,6 +286,29 @@ namespace _01.Scripts._08.Utility
             {
                 _loadingLabel.text = value;
             }
+
+            if (_habitatLabel != null)
+            {
+                _habitatLabel.text = value;
+            }
+        }
+
+        private void UpdateLoadingFont(TMP_FontAsset font)
+        {
+            if (_habitatLabel != null && font != null)
+            {
+                _habitatLabel.font = font;
+                UpdateLabelOutline();
+            }
+        }
+
+        private void UpdateLabelOutline()
+        {
+            if (_habitatLabel.font != null)
+            {
+                _habitatLabel.outlineColor = _habitatOutline;
+                _habitatLabel.outlineWidth = .085f;
+            }
         }
 
         private void OnDestroy()
@@ -193,6 +316,16 @@ namespace _01.Scripts._08.Utility
             if (_loadingString != null)
             {
                 _loadingString.StringChanged -= UpdateLoadingLabel;
+            }
+
+            if (_loadingFont != null)
+            {
+                _loadingFont.AssetChanged -= UpdateLoadingFont;
+            }
+
+            if (_habitatMaterial != null)
+            {
+                Destroy(_habitatMaterial);
             }
 
             if (_instance == this)
@@ -212,35 +345,37 @@ namespace _01.Scripts._08.Utility
             text.fontSize = size;
             text.alignment = TextAnchor.MiddleCenter;
             text.text = value;
-            text.color = new Color32(255, 248, 222, 255);
+            text.color = LoadingColor;
             text.raycastTarget = false;
             return text.rectTransform;
         }
 
-        private void UpdateLoading()
+        private void UpdateLoading(float elapsed)
         {
             Rect bounds = ((RectTransform)transform).rect;
             float scale = Mathf.Min(bounds.width / 324f, bounds.height / 576f);
             _loading.localScale = Vector3.one * scale;
-            _loadingGroup.alpha = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.3f, 0.9f, _cover.alpha));
+            if (_isHabitatWipe)
+            {
+                _loadingGroup.alpha = _opening
+                    ? 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(.04f, .40f, _wipeProgress))
+                    : Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(.53f, .94f, _wipeProgress));
+            }
+            else
+            {
+                _loadingGroup.alpha = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.3f, 0.9f, _cover.alpha));
+            }
 
-            float time = Time.unscaledTime - _loadingStartTime;
             for (int index = 0; index < _loadingDots.Length; index++)
             {
                 float x = (index - 1) * 15f;
-                float y = -28f + Mathf.Sin(time * 20f - index * 1.1f) * 4f;
-                _loadingDots[index].anchoredPosition = new Vector2(x, y);
+                float y = -28f + Mathf.Sin(elapsed * 20f - index * 1.1f) * 4f;
+                _loadingDots[index].rectTransform.anchoredPosition = new Vector2(x, y);
             }
         }
 
-        private IEnumerator Transition(string sceneName, Action<Scene, LoadSceneMode> onLoaded, Action onFailed)
+        private IEnumerator Transition(string sceneName, string expectedName, Action<Scene, LoadSceneMode> onLoaded, Action onFailed)
         {
-            yield return Fade(0f, 1f, CoverSeconds);
-            yield return null;
-
-            string expectedName = System.IO.Path.GetFileNameWithoutExtension(sceneName.EndsWith(".unity", StringComparison.OrdinalIgnoreCase)
-                ? sceneName : sceneName + ".unity");
-
             void HandleLoaded(Scene scene, LoadSceneMode mode)
             {
                 if (scene.name == expectedName && mode == LoadSceneMode.Single)
@@ -250,24 +385,44 @@ namespace _01.Scripts._08.Utility
             }
 
             SceneManager.sceneLoaded += HandleLoaded;
+            AsyncOperation operation = null;
             try
             {
-                AsyncOperation operation = BeginLoad(sceneName);
+                yield return Fade(false, CoverSeconds);
+                _fullyCovered = _isHabitatWipe;
+                yield return null;
+
+                operation = BeginLoad(sceneName);
                 if (operation == null)
                 {
                     onFailed?.Invoke();
                 }
                 else
                 {
+                    if (_isHabitatWipe)
+                    {
+                        operation.allowSceneActivation = false;
+                        yield return new WaitForSecondsRealtime(HabitatHoldSeconds);
+                        operation.allowSceneActivation = true;
+                    }
+
                     yield return operation;
                     yield return null;
                 }
 
-                yield return Fade(1f, 0f, RevealSeconds);
+                _fullyCovered = false;
+                yield return Fade(true, RevealSeconds);
             }
             finally
             {
+                if (operation != null && !operation.isDone)
+                {
+                    operation.allowSceneActivation = true;
+                }
+
                 SceneManager.sceneLoaded -= HandleLoaded;
+                _surface.enabled = false;
+                _particles.gameObject.SetActive(false);
                 _cover.alpha = 0f;
                 _cover.blocksRaycasts = false;
             }
@@ -286,19 +441,36 @@ namespace _01.Scripts._08.Utility
             }
         }
 
-        private IEnumerator Fade(float start, float end, float seconds)
+        private IEnumerator Fade(bool opening, float seconds)
         {
             float elapsed = 0f;
-            _cover.alpha = start;
+            _opening = opening;
+            SetSweep(0f);
 
             while (elapsed < seconds)
             {
                 yield return null;
                 elapsed += Time.unscaledDeltaTime;
-                _cover.alpha = Mathf.SmoothStep(start, end, Mathf.Clamp01(elapsed / seconds));
+                SetSweep(Mathf.SmoothStep(0f, 1f, elapsed / seconds));
             }
 
-            _cover.alpha = end;
+            SetSweep(1f);
+        }
+
+        private void SetSweep(float progress)
+        {
+            float elapsed = Time.unscaledTime - _loadingStartTime;
+            if (_isHabitatWipe)
+            {
+                _wipeProgress = progress;
+                UpdateWipe(elapsed);
+            }
+            else
+            {
+                _cover.alpha = _opening ? 1f - progress : progress;
+            }
+
+            UpdateLoading(elapsed);
         }
     }
 }

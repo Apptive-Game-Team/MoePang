@@ -1259,13 +1259,17 @@ public class TutorialManager : MonoBehaviour
             highlightedUnitSortingOrders.Add(renderer, renderer.sortingOrder);
             renderer.sortingOrder = Mathf.Clamp(renderer.sortingOrder + offset, -32768, 32767);
         }
+        UnitSortingManager.SetOrderOverride(body, 32000);
     }
 
     private void RestoreHighlightedUnitSortingOrders()
     {
         foreach (var entry in highlightedUnitSortingOrders)
             if (entry.Key != null)
+            {
                 entry.Key.sortingOrder = entry.Value;
+                UnitSortingManager.SetOrderOverride(entry.Key, null);
+            }
         highlightedUnitSortingOrders.Clear();
     }
 
