@@ -38,7 +38,7 @@ public class StageManager : SingletonObject<StageManager>
             if (HabitatModeManager.Instance != null &&
                 HabitatModeManager.Instance.IsHabitatBattle)
             {
-                return CurrentHabitatStage + 50;
+                return 50 + CurrentHabitatStage * 2;
             }
 
             return CurrentStage;

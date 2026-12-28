@@ -540,41 +540,43 @@ public static class BalanceFormula
 
     #region 장애물 타일 소환 확률 가중치
 
-    private static int currentStageNum => _01.Scripts._00.Manager.GameManager.Instance.IsMatchTutorial
-        ? StageManager.Instance.CurrentStage : StageManager.Instance.DifficultyStage;
+    public const int AdvancedObstacleStartStage = 101;
+    public const int PortalObstacleStartStage = 131;
+
+    // DifficultyStage is zero-based, while the design tables use displayed stage numbers.
+    public static int ObstacleStageNumber => StageManager.Instance.DifficultyStage + 1;
     
     public static int[] InitialObstacleWeights =>
-        currentStageNum switch
+        ObstacleStageNumber switch
         {
-            <= 109 => new[] { 0, 0, 10,  0,  0, 0, 0 },
-            <= 119 => new[] { 0, 0, 15, 10,  0, 0, 0 },
-            <= 129 => new[] { 0, 0, 15, 10, 10, 0, 0 },
-            <= 139 => new[] { 0, 0, 15, 10, 10, 0, 0 },
+            <= 110 => new[] { 0, 0, 10,  0,  0, 0, 0 },
+            <= 120 => new[] { 0, 0, 15, 10,  0, 0, 0 },
+            <= 140 => new[] { 0, 0, 15, 10, 10, 0, 0 },
             _      => new[] { 0, 0, 15, 15, 10, 0, 5 }
         };
 
     public static List<PuzzleGenerator.ObstacleWeight> ObstacleWeights =>
-        currentStageNum switch
+        ObstacleStageNumber switch
         {
-            <= 99 => new List<PuzzleGenerator.ObstacleWeight>()
+            < AdvancedObstacleStartStage => new List<PuzzleGenerator.ObstacleWeight>()
             {
                 new() { type = ObstaclePuzzleType.Fixed, weight = 70 },
                 new() { type = ObstaclePuzzleType.DeActivated, weight = 30 },
             },
-            <= 109 => new List<PuzzleGenerator.ObstacleWeight>()
+            <= 110 => new List<PuzzleGenerator.ObstacleWeight>()
             {
                 new() { type = ObstaclePuzzleType.Fixed, weight = 60 },
                 new() { type = ObstaclePuzzleType.DeActivated, weight = 30 },
                 new() { type = ObstaclePuzzleType.ForcedRowColumn, weight = 10 },
             },
-            <= 119 => new List<PuzzleGenerator.ObstacleWeight>()
+            <= 120 => new List<PuzzleGenerator.ObstacleWeight>()
             {
                 new() { type = ObstaclePuzzleType.Fixed, weight = 45 },
                 new() { type = ObstaclePuzzleType.DeActivated, weight = 30 },
                 new() { type = ObstaclePuzzleType.ForcedRowColumn, weight = 15 },
                 new() { type = ObstaclePuzzleType.ChangingHabitat, weight = 10 },
             },
-            <= 139 => new List<PuzzleGenerator.ObstacleWeight>()
+            <= 140 => new List<PuzzleGenerator.ObstacleWeight>()
             {
                 new() { type = ObstaclePuzzleType.Fixed, weight = 40 },
                 new() { type = ObstaclePuzzleType.DeActivated, weight = 25 },

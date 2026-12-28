@@ -436,10 +436,12 @@ namespace _01.Scripts._01.ThreeMatch
 
             if (!GameManager.Instance.IsMatchTutorial)
             {
-                int currentStage = StageManager.Instance.DifficultyStage;
+                bool isTestMode = GameManager.Instance.isTestMode;
+                int stageNumber = BalanceFormula.ObstacleStageNumber;
+                bool useAdvancedLayout = !isTestMode && stageNumber >= BalanceFormula.AdvancedObstacleStartStage;
 
                 var obstacleSpawnGroups =
-                    currentStage >= 100 ? startObstacles[1] : startObstacles[0];
+                    useAdvancedLayout ? startObstacles[1] : startObstacles[0];
 
                 foreach (var data in obstacleSpawnGroups.obstacles)
                 {
@@ -459,7 +461,12 @@ namespace _01.Scripts._01.ThreeMatch
                                 obstacleType = GetRandomObstacleType();
                                 break;
                             case 4:
-                                obstacleType = ObstaclePuzzleType.Portal;
+                                if (isTestMode || stageNumber >= BalanceFormula.PortalObstacleStartStage)
+                                    obstacleType = ObstaclePuzzleType.Portal;
+                                else if (useAdvancedLayout)
+                                    obstacleType = GetRandomObstacleType();
+                                else
+                                    isObstacle = false;
                                 break;
                         }
                     }
@@ -2756,11 +2763,12 @@ namespace _01.Scripts._01.ThreeMatch
         {
             bool canCreateInfection = InfectionPuzzleObject.CanCreate();
 
-            // todo : 방해타일 생성 디버깅 용 추후 변경
-            // var obstacleWeights = BalanceFormula.ObstacleWeights;
+            var spawnWeights = GameManager.Instance.isTestMode
+                ? obstacleWeights
+                : BalanceFormula.ObstacleWeights;
             
             int totalWeight = 0;
-            foreach (var obstacle in obstacleWeights)
+            foreach (var obstacle in spawnWeights)
             {
                 if (obstacle.type == ObstaclePuzzleType.Infection &&
                     !canCreateInfection)
@@ -2774,7 +2782,7 @@ namespace _01.Scripts._01.ThreeMatch
             int randomValue = Random.Range(0, totalWeight);
             
             int currentSum = 0;
-            foreach (var obstacle in obstacleWeights)
+            foreach (var obstacle in spawnWeights)
             {
                 if (obstacle.type == ObstaclePuzzleType.Infection &&
                     !canCreateInfection)
