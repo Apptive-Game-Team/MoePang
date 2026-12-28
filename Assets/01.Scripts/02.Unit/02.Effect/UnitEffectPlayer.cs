@@ -2,7 +2,10 @@ using UnityEngine;
 
 public sealed class UnitEffectPlayer : MonoBehaviour
 {
+    private const int SortingOrderOffset = 10;
+
     private SpriteRenderer _spriteRenderer;
+    private SpriteRenderer _sortingReference;
     private Sprite[] _frames;
     private float _elapsed;
     private float _duration;
@@ -23,6 +26,7 @@ public sealed class UnitEffectPlayer : MonoBehaviour
         ConfigureVisual(renderer, frames, position, direction, width, sortingReference, parent, localOffset);
         UnitEffectPlayer player = instance.AddComponent<UnitEffectPlayer>();
         player._spriteRenderer = renderer;
+        player._sortingReference = sortingReference;
         player._frames = frames;
         player._duration = Mathf.Max(0.04f, duration);
         player._keepWorldPose = keepWorldPose;
@@ -44,7 +48,7 @@ public sealed class UnitEffectPlayer : MonoBehaviour
         {
             instance.layer = sortingReference.gameObject.layer;
             renderer.sortingLayerID = sortingReference.sortingLayerID;
-            renderer.sortingOrder = sortingReference.sortingOrder + 10;
+            renderer.sortingOrder = sortingReference.sortingOrder + SortingOrderOffset;
         }
 
         instance.transform.localScale = Vector3.one * (width / frames[0].bounds.size.x);
@@ -70,6 +74,13 @@ public sealed class UnitEffectPlayer : MonoBehaviour
 
     private void LateUpdate()
     {
+        // 소환/풀 반환으로 본체의 정렬 구간이 바뀌면 재생 중인 이펙트도 함께 따라갑니다.
+        if (_spriteRenderer && _sortingReference)
+        {
+            _spriteRenderer.sortingLayerID = _sortingReference.sortingLayerID;
+            _spriteRenderer.sortingOrder = _sortingReference.sortingOrder + SortingOrderOffset;
+        }
+
         if (!_keepWorldPose || !transform.parent)
         {
             return;
