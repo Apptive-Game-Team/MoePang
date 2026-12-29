@@ -106,7 +106,10 @@ namespace _01.Scripts._04.UI.MainScene.Profile
 
         public void SetMaxStage(int stage)
         {
-            simpleMaxStageText.text = $"{LocalizationSettings.StringDatabase.GetLocalizedString("LocalizationDataTable", "Stage")}" + stage;
+            if (simpleMaxStageText)
+            {
+                simpleMaxStageText.text = LocalizationSettings.StringDatabase.GetLocalizedString("LocalizationDataTable", "Stage") + stage;
+            }
         }
 
         public void OpenProfile()

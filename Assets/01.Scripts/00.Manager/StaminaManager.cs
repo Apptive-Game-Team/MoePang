@@ -26,7 +26,7 @@ namespace _01.Scripts._00.Manager
         public bool IsEnteringStage { get; private set; }
 
         public event Action OnStaminaChanged;
-        public event Action<int, int> OnNaturalStaminaConsumed;
+        public event Action<int, int, int> OnStaminaConsumed;
 
         private DateTime EstimatedServerTime => _serverTime.AddSeconds(
             Math.Max(0, Time.realtimeSinceStartupAsDouble - _sampledAt));
@@ -170,10 +170,7 @@ namespace _01.Scripts._00.Manager
 
             int remainingNatural = GameManager.Instance.staminaData.stamina;
 
-            if (previousNatural > remainingNatural)
-            {
-                OnNaturalStaminaConsumed?.Invoke(remainingNatural, previousNatural - remainingNatural);
-            }
+            OnStaminaConsumed?.Invoke(remainingNatural, previousNatural - remainingNatural, amount);
 
             OnStaminaChanged?.Invoke();
 

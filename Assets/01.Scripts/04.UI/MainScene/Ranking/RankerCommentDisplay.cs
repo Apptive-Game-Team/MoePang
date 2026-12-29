@@ -13,7 +13,7 @@ namespace _01.Scripts._04.UI.MainScene.Ranking
         {
             commentText.richText = false;
 
-            var profile = SupabaseLoginManager.Instance.profile;
+            var profile = SupabaseLoginManager.Instance?.profile;
             bool isMe = profile != null && profile.Id == entry.UserId;
             commentText.text = ProfileCommentUI.Display(isMe ? profile.Comment : entry.Comment,
                 isMe ? profile.Nickname : entry.Nickname);
