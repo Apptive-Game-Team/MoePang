@@ -10,7 +10,7 @@ namespace _01.Scripts._04.UI.MainScene.Ranking
 
         private void Awake()
         {
-            if (GameManager.Instance.isLoggedIn)
+            if (GameManager.Instance.isLoggedIn || rankingList.GetComponent<RankingUI>().UsesPreviewData)
             {
                 rankingButton.gameObject.SetActive(true);
             }

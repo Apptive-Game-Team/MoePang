@@ -13,12 +13,14 @@ namespace _01.Scripts._04.UI.MainScene.Stamina
         [SerializeField] private Image[] recoveryFills = new Image[5];
         [SerializeField] private TextMeshProUGUI additionalText;
         [SerializeField] private Material grayscaleMaterial;
+        [SerializeField] private bool compactDisplay;
 
         private readonly Vector3[] _baseScales = new Vector3[5];
         private readonly Color[] _baseColors = new Color[5];
         private readonly Coroutine[] _bounces = new Coroutine[5];
         private int _previous = -1;
         private int _previousExtra = -1;
+        private int _previousTotal = -1;
         private int _entryRecoveryIndex = -1;
         private StaminaManager _subscribedManager;
         private StaminaSpendEffect _spendEffect;
@@ -48,6 +50,7 @@ namespace _01.Scripts._04.UI.MainScene.Stamina
         {
             _previous = -1;
             _previousExtra = -1;
+            _previousTotal = -1;
             _entryRecoveryIndex = -1;
 
             SubscribeToConsumption();
@@ -64,24 +67,40 @@ namespace _01.Scripts._04.UI.MainScene.Stamina
 
             if (_subscribedManager)
             {
-                _subscribedManager.OnNaturalStaminaConsumed -= PlaySpendEffect;
+                _subscribedManager.OnStaminaConsumed -= PlaySpendEffect;
             }
 
             _subscribedManager = manager;
 
             if (_subscribedManager)
             {
-                _subscribedManager.OnNaturalStaminaConsumed += PlaySpendEffect;
+                _subscribedManager.OnStaminaConsumed += PlaySpendEffect;
             }
         }
 
-        private void PlaySpendEffect(int firstIndex, int count)
+        private void PlaySpendEffect(int firstIndex, int count, int totalSpent)
         {
+            if (compactDisplay)
+            {
+                PlayIconSpendEffect(0, totalSpent > 0 ? 1 : 0);
+                return;
+            }
+
+            if (count <= 0)
+            {
+                return;
+            }
+
             if (_entryRecoveryIndex < 0 && _subscribedManager && _subscribedManager.IsEnteringStage)
             {
                 _entryRecoveryIndex = Mathf.Clamp(firstIndex + count, 0, StaminaRules.MaxStamina);
             }
 
+            PlayIconSpendEffect(firstIndex, count);
+        }
+
+        private void PlayIconSpendEffect(int firstIndex, int count)
+        {
             for (int i = firstIndex; i < firstIndex + count && i < apples.Length; i++)
             {
                 if (!apples[i])
@@ -116,6 +135,12 @@ namespace _01.Scripts._04.UI.MainScene.Stamina
             bool ready = manager && manager.IsInitialized;
             int count = Mathf.Clamp(game.staminaData.stamina, 0, StaminaRules.MaxStamina);
             float progress = ready ? manager.RecoveryProgress : 0f;
+            if (compactDisplay)
+            {
+                UpdateCompactDisplay(game.staminaData.Total, ready, progress);
+                return;
+            }
+
             int extra = Mathf.Max(0, game.staminaData.additionalStamina);
             int recoveryIndex = _entryRecoveryIndex >= 0 ? _entryRecoveryIndex : count;
 
@@ -161,6 +186,31 @@ namespace _01.Scripts._04.UI.MainScene.Stamina
             }
         }
 
+        private void UpdateCompactDisplay(int total, bool ready, float progress)
+        {
+            if (additionalText && _previousTotal != total)
+            {
+                additionalText.text = $"{total}/{StaminaRules.MaxStamina}";
+                _previousTotal = total;
+            }
+
+            bool charging = ready && total < StaminaRules.MaxStamina;
+            Image icon = apples[0];
+            Image recoveryFill = recoveryFills[0];
+
+            if (icon)
+            {
+                icon.material = charging ? grayscaleMaterial : null;
+                icon.color = charging ? new Color(0.58f, 0.58f, 0.58f, _baseColors[0].a) : _baseColors[0];
+            }
+
+            if (recoveryFill)
+            {
+                recoveryFill.enabled = charging;
+                recoveryFill.fillAmount = charging ? progress : 0f;
+            }
+        }
+
         private IEnumerator Bounce(int index)
         {
             const float duration = 0.4f;
@@ -184,7 +234,7 @@ namespace _01.Scripts._04.UI.MainScene.Stamina
         {
             if (_subscribedManager)
             {
-                _subscribedManager.OnNaturalStaminaConsumed -= PlaySpendEffect;
+                _subscribedManager.OnStaminaConsumed -= PlaySpendEffect;
             }
 
             _subscribedManager = null;

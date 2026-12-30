@@ -16,13 +16,10 @@ public sealed class LobbyTabs : MonoBehaviour
         public RectTransform background;
         public TutorialManager tutorial;
         public Button button;
-        public RectTransform icon;
-        [NonSerialized] public Vector2 iconBaseSize;
         public GameObject[] modals;
     }
 
     private const float SlideDuration = 0.22f;
-    private const float SelectedIconScale = 1.08f;
     private const SceneType Home = SceneType.Main;
     private static readonly SceneType[] TabTypes =
     {
@@ -105,11 +102,6 @@ public sealed class LobbyTabs : MonoBehaviour
         current = IndexOf(Home);
         comboButton = pages[IndexOf(SceneType.Combo)].button;
         habitatButton = pages[IndexOf(SceneType.HabitatModeSelect)].button;
-
-        foreach (Page page in pages)
-        {
-            page.iconBaseSize = page.icon.sizeDelta;
-        }
     }
 
     private void Start()
@@ -127,7 +119,6 @@ public sealed class LobbyTabs : MonoBehaviour
         }
 
         started = true;
-        UpdateSelection(current);
         ShowCurrentTab(dialogueKey);
     }
 
@@ -227,7 +218,6 @@ public sealed class LobbyTabs : MonoBehaviour
         SetOffset(incoming, slideDirection);
         SetVisible(outgoing, true);
         SetVisible(incoming, true);
-        UpdateSelection(slideTo);
     }
 
     private void AdvanceSlide()
@@ -267,16 +257,6 @@ public sealed class LobbyTabs : MonoBehaviour
         }
 
         ShowCurrentTab(dialogueKey);
-    }
-
-    private void UpdateSelection(int selected)
-    {
-        for (int index = 0; index < pages.Length; index++)
-        {
-            Page page = pages[index];
-            float scale = index == selected ? SelectedIconScale : 1f;
-            page.icon.sizeDelta = page.iconBaseSize * scale;
-        }
     }
 
     private void ShowCurrentTab(string dialogueKey)
