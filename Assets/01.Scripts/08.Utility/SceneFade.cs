@@ -72,14 +72,32 @@ namespace _01.Scripts._08.Utility
             string expectedName = sceneFile.EndsWith(".unity", StringComparison.OrdinalIgnoreCase)
                 ? System.IO.Path.GetFileNameWithoutExtension(sceneFile)
                 : sceneFile;
-            bool isBattle = expectedName == SceneInfo.GetSceneName(SceneType.MatchAndBattle);
-            bool fromTitle = SceneManager.GetActiveScene().name == SceneInfo.GetSceneName(SceneType.Title);
-            Habitat habitat = isBattle
-                ? ImageChanger.GetBattleHabitat()
-                : ImageChanger.GetNormalStageHabitat(useSavedStage: fromTitle);
+            Habitat habitat = GetTransitionHabitat(SceneManager.GetActiveScene().name, expectedName);
             _instance.BeginTransition(habitat);
             _instance.StartCoroutine(_instance.Transition(sceneName, expectedName, habitat, onLoaded, onFailed));
             return true;
+        }
+
+        private static Habitat GetTransitionHabitat(string sourceScene, string destinationScene)
+        {
+            string battleScene = SceneInfo.GetSceneName(SceneType.MatchAndBattle);
+            bool returningToLobby = destinationScene == SceneInfo.GetSceneName(SceneType.Main);
+            if (destinationScene == battleScene || (returningToLobby && sourceScene == battleScene))
+            {
+                return ImageChanger.GetBattleHabitat();
+            }
+
+            string descriptionScene = SceneInfo.GetSceneName(SceneType.UnitDescription);
+            if (destinationScene == descriptionScene || (returningToLobby && sourceScene == descriptionScene))
+            {
+                FriendlyUnitData unit = HabitatManager.Instance?.SelectedUnitData;
+                if (unit != null)
+                {
+                    return unit.Habitat;
+                }
+            }
+
+            return ImageChanger.GetNormalStageHabitat(useSavedStage: sourceScene == SceneInfo.GetSceneName(SceneType.Title));
         }
 
         private void Awake()
