@@ -140,9 +140,16 @@ public class ImageChanger : SingletonObject<ImageChanger>
             : SceneManager.GetSceneByName(SceneInfo.GetSceneName(SceneType.Main));
 
         Sprite background = imageData != null ? imageData.GetImages(habitat)?.MainBackground : null;
-        if (scene.IsValid() && scene.isLoaded)
+        if (scene.IsValid() && scene.isLoaded && background != null)
         {
-            ApplyCommonCanvasBackground(scene, background);
+            Transform lobbyBackgrounds = FindSceneComponent<Transform>(scene, "Lobby Backgrounds");
+            Transform backgroundTransform = lobbyBackgrounds != null
+                ? lobbyBackgrounds.Find("Main/BackgroundImage")
+                : null;
+            if (backgroundTransform != null && backgroundTransform.TryGetComponent(out Image backgroundImage))
+            {
+                backgroundImage.sprite = background;
+            }
         }
 
         if (dioramaImage != null && dioramaData != null)
