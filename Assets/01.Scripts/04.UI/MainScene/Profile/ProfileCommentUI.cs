@@ -4,18 +4,21 @@ using _01.Scripts._00.Manager;
 using _01.Scripts._12.Backend;
 using TMPro;
 using UnityEngine;
-using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 namespace _01.Scripts._04.UI.MainScene.Profile
 {
-    public class ProfileCommentUI : MonoBehaviour, IPointerClickHandler
+    public class ProfileCommentUI : MonoBehaviour
     {
         public const int MaxLength = 50;
+
+        [SerializeField] private Button commentButton;
 
         private TMP_Text label;
         private TMP_InputField input;
         private TMP_Text status;
+        private TMP_Text buttonLabel;
+        private string originalButtonText;
         private bool saving;
         private bool editing;
         private bool suppressEndEdit;
@@ -43,12 +46,24 @@ namespace _01.Scripts._04.UI.MainScene.Profile
         {
             label = GetComponent<TMP_Text>();
             label.richText = false;
-            label.raycastTarget = true;
+            label.raycastTarget = false;
             label.enableAutoSizing = true;
             label.fontSizeMin = 20;
             label.fontSizeMax = label.fontSize;
 
             BuildInput();
+
+            if (commentButton == null && transform.parent != null)
+            {
+                commentButton = transform.parent.Find("CommentButton")?.GetComponent<Button>();
+            }
+
+            if (commentButton != null)
+            {
+                buttonLabel = commentButton.GetComponentInChildren<TMP_Text>(true);
+                originalButtonText = buttonLabel != null ? buttonLabel.text : string.Empty;
+                commentButton.onClick.AddListener(ToggleEditing);
+            }
         }
 
         private void OnEnable()
@@ -124,7 +139,8 @@ namespace _01.Scripts._04.UI.MainScene.Profile
                 }
             });
 
-            input.onEndEdit.AddListener(Commit);
+            input.onSubmit.AddListener(Commit);
+            input.onEndEdit.AddListener(HandleEndEdit);
 
             status = CreateText(transform);
             var sr = (RectTransform)status.transform;
@@ -160,10 +176,16 @@ namespace _01.Scripts._04.UI.MainScene.Profile
             return text;
         }
 
-        public void OnPointerClick(PointerEventData eventData)
+        public void ToggleEditing()
         {
-            if (!GameManager.Instance.isLoggedIn || saving || editing)
+            if (!GameManager.Instance.isLoggedIn || saving)
             {
+                return;
+            }
+
+            if (editing)
+            {
+                Commit(input.text);
                 return;
             }
 
@@ -171,14 +193,28 @@ namespace _01.Scripts._04.UI.MainScene.Profile
             accountId = CurrentAccount;
 
             input.SetTextWithoutNotify(Display(original, Nickname));
-            status.text = "최대 50자 · 입력 완료 시 저장";
+            status.text = "최대 50자 · 완료 버튼을 눌러 저장";
 
             editing = true;
             label.enabled = false;
 
+            if (buttonLabel != null)
+            {
+                buttonLabel.text = "Done";
+            }
+
             input.gameObject.SetActive(true);
             input.Select();
             input.ActivateInputField();
+        }
+
+        private void HandleEndEdit(string value)
+        {
+            // Keep the draft open when focus moves to the completion button.
+            if (input.wasCanceled)
+            {
+                Commit(value);
+            }
         }
 
         private async void Commit(string value)
@@ -219,6 +255,11 @@ namespace _01.Scripts._04.UI.MainScene.Profile
             input.interactable = false;
             status.text = "저장 중…";
 
+            if (commentButton != null)
+            {
+                commentButton.interactable = false;
+            }
+
             string error = null;
 
             try
@@ -258,6 +299,16 @@ namespace _01.Scripts._04.UI.MainScene.Profile
             label.enabled = true;
             status.text = message ?? "";
 
+            if (commentButton != null)
+            {
+                commentButton.interactable = true;
+            }
+
+            if (buttonLabel != null)
+            {
+                buttonLabel.text = originalButtonText;
+            }
+
             Refresh();
             suppressEndEdit = false;
         }
@@ -282,6 +333,11 @@ namespace _01.Scripts._04.UI.MainScene.Profile
 
         private void OnDestroy()
         {
+            if (commentButton != null)
+            {
+                commentButton.onClick.RemoveListener(ToggleEditing);
+            }
+
             if (input != null)
             {
                 Destroy(input.gameObject);
