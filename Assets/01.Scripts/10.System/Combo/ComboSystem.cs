@@ -70,19 +70,14 @@ namespace _01.Scripts._10.System.Combo
             
             Habitat comboType = GameManager.Instance.comboData.comboSequence[_continuousComboCount - 2];
             combos.First(c => c.info.comboType == comboType).TriggerComboEffect(_context);
-            if (comboAnimation != null)
+            if (comboAnimation != null && comboAnimation.isActiveAndEnabled)
             {
-                comboAnimation.PlayCombo(comboType, PlayComboSound);
+                comboAnimation.PlayCombo(comboType);
             }
             else
             {
-                PlayComboSound();
+                Audio.PlayComboImpact();
             }
-        }
-
-        private static void PlayComboSound()
-        {
-            SoundManager.Instance.PlaySFX(SFX.SFX6_Combo);
         }
     }
 }

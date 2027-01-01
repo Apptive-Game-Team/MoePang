@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using _01.Scripts._00.Manager;
@@ -1015,8 +1015,16 @@ public class TutorialManager : MonoBehaviour
             return;
         }
 
-        endAcceptButton.onClick.AddListener(AcceptEndPopup);
-        endCloseButton.onClick.AddListener(CloseEndPopup);
+        endAcceptButton.onClick.AddListener(() =>
+        {
+            Audio.PlayConfirm();
+            AcceptEndPopup();
+        });
+        endCloseButton.onClick.AddListener(() =>
+        {
+            Audio.PlayCancel();
+            CloseEndPopup();
+        });
         Navigation navigation = new Navigation { mode = Navigation.Mode.None };
         endAcceptButton.navigation = navigation;
         endCloseButton.navigation = navigation;

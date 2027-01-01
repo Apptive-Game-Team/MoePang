@@ -245,6 +245,7 @@ public class TitleSceneEvent : MonoBehaviour
         });
         localPlayNoButton.onClick.AddListener(() =>
         {
+            Audio.PlayCancel();
             _isLoggingIn = false;
             localPlayUI.gameObject.SetActive(false);
         });

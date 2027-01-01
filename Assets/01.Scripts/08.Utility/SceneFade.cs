@@ -78,7 +78,7 @@ namespace _01.Scripts._08.Utility
                 ? ImageChanger.GetBattleHabitat()
                 : ImageChanger.GetNormalStageHabitat(useSavedStage: fromTitle);
             _instance.BeginTransition(habitat);
-            _instance.StartCoroutine(_instance.Transition(sceneName, expectedName, onLoaded, onFailed));
+            _instance.StartCoroutine(_instance.Transition(sceneName, expectedName, habitat, onLoaded, onFailed));
             return true;
         }
 
@@ -374,7 +374,7 @@ namespace _01.Scripts._08.Utility
             }
         }
 
-        private IEnumerator Transition(string sceneName, string expectedName, Action<Scene, LoadSceneMode> onLoaded, Action onFailed)
+        private IEnumerator Transition(string sceneName, string expectedName, Habitat habitat, Action<Scene, LoadSceneMode> onLoaded, Action onFailed)
         {
             void HandleLoaded(Scene scene, LoadSceneMode mode)
             {
@@ -388,6 +388,11 @@ namespace _01.Scripts._08.Utility
             AsyncOperation operation = null;
             try
             {
+                if (_isHabitatWipe)
+                {
+                    Audio.PlayCover(habitat);
+                }
+
                 yield return Fade(false, CoverSeconds);
                 _fullyCovered = _isHabitatWipe;
                 yield return null;
@@ -411,6 +416,11 @@ namespace _01.Scripts._08.Utility
                 }
 
                 _fullyCovered = false;
+                if (_isHabitatWipe)
+                {
+                    Audio.PlayReveal(habitat);
+                }
+
                 yield return Fade(true, RevealSeconds);
             }
             finally

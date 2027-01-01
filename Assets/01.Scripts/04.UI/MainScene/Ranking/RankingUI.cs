@@ -212,6 +212,11 @@ namespace _01.Scripts._04.UI.MainScene.Ranking
             button.onClick.RemoveAllListeners();
             button.onClick.AddListener(() =>
             {
+                if (SoundManager.Instance)
+                {
+                    SoundManager.Instance.PlaySFX(SFX.SFX2_ButtonClick);
+                }
+
                 rankerUI.InitialSetting(entry, getAvatar());
                 rankerUI.gameObject.SetActive(true);
             });

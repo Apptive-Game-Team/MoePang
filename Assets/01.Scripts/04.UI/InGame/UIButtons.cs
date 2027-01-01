@@ -10,7 +10,7 @@ namespace _01.Scripts._04.UI.InGame
     {
         public void HomeButton()
         {
-            SoundManager.Instance.PlaySFX(SFX.SFX2_ButtonClick);
+            Audio.PlayCancel();
 
             GameManager.Instance.isTestMode = false;
 
@@ -40,7 +40,7 @@ namespace _01.Scripts._04.UI.InGame
 
         public void NextStageButton()
         {
-            SoundManager.Instance.PlaySFX(SFX.SFX2_ButtonClick);
+            Audio.PlayConfirm();
 
             EnterAfterStaminaEffect(LoadNextStage);
         }
@@ -85,7 +85,7 @@ namespace _01.Scripts._04.UI.InGame
 
         public void RestartButton()
         {
-            SoundManager.Instance.PlaySFX(SFX.SFX2_ButtonClick);
+            Audio.PlayConfirm();
 
             EnterAfterStaminaEffect(() =>
             {

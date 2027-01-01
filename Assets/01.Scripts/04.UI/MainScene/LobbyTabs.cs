@@ -213,6 +213,11 @@ public sealed class LobbyTabs : MonoBehaviour
         slideTo = index;
         slideElapsed = 0f;
         slideDialogueKey = dialogueKey;
+        if (string.IsNullOrWhiteSpace(dialogueKey))
+        {
+            Audio.PlayTab();
+        }
+
         if (slideFrom != current)
         {
             SetVisible(previous, false);

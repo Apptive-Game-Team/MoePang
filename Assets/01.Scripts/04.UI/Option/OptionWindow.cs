@@ -211,7 +211,7 @@ public class OptionWindow : MonoBehaviour
 
     public void OnBackButton()
     {
-        SoundManager.Instance.PlaySFX(SFX.SFX2_ButtonClick);
+        Audio.PlayCancel();
         optionButton.interactable = true;
         Destroy(this.gameObject);
     }

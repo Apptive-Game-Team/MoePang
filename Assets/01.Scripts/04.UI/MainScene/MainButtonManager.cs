@@ -42,7 +42,7 @@ public class MainButtonManager : MonoBehaviour
 
     public void OnClickPlay()
     {
-        SoundManager.Instance.PlaySFX(SFX.SFX2_ButtonClick);
+        Audio.PlayConfirm();
 
         if (StaminaManager.Instance == null)
         {
@@ -85,7 +85,6 @@ public class MainButtonManager : MonoBehaviour
 
     public void OnClickShop()
     {
-        SoundManager.Instance.PlaySFX(SFX.SFX2_ButtonClick);
         TutorialManager.LoadScene(SceneInfo.GetSceneName(SceneType.Shop));
     }
 

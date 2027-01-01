@@ -55,6 +55,7 @@ namespace _01.Scripts._06.Shop
                     _upgradePopup.transform.Find("AcceptButton").GetComponent<Button>().onClick.RemoveAllListeners();
                     _upgradePopup.transform.Find("AcceptButton").GetComponent<Button>().onClick.AddListener(() =>
                     {
+                        Audio.PlayConfirm();
                         GoldManager.Instance.AdjustGold(-cost);
                         SoundManager.Instance.PlaySFX(SFX.SFX12_PurChase);
 
@@ -80,7 +81,7 @@ namespace _01.Scripts._06.Shop
 
             _upgradePopup.transform.Find("CloseButton").GetComponent<Button>().onClick.AddListener(() =>
             {
-                SoundManager.Instance.PlaySFX(SFX.SFX2_ButtonClick);
+                Audio.PlayCancel();
                 _upgradePopup.SetActive(false);
             });
         }

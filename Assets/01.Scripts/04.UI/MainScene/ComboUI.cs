@@ -84,6 +84,7 @@ namespace _01.Scripts._04.UI.MainScene
                         upgradeUI.transform.GetChild(0).GetComponent<Button>().onClick.RemoveAllListeners();
                         upgradeUI.transform.GetChild(0).GetComponent<Button>().onClick.AddListener(() =>
                         {
+                            Audio.PlayConfirm();
                             GoldManager.Instance.AdjustDia(-comboLevels[type] * 100);
                             SoundManager.Instance.PlaySFX(SFX.SFX12_PurChase);
                             combo.UpgradeCombo();
@@ -115,6 +116,7 @@ namespace _01.Scripts._04.UI.MainScene
             
             upgradeUI.transform.GetChild(1).GetComponent<Button>().onClick.AddListener(() =>
             {
+                Audio.PlayCancel();
                 upgradeUI.SetActive(false);
                 scrollRectCG.interactable = true;
                 scrollRectCG.blocksRaycasts = true;
