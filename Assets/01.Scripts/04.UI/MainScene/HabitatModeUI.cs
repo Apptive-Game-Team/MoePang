@@ -34,9 +34,8 @@ namespace _01.Scripts._04.UI.MainScene
 
         private void OnEnable()
         {
-            HabitatMode mode = HabitatMode.MeadowMode;
+            HabitatMode mode = HabitatModeManager.Instance.HabitatMode;
             selectedMode = mode;
-            HabitatModeManager.Instance.HabitatMode = mode;
 
             if (modeTitleText != null)
             {

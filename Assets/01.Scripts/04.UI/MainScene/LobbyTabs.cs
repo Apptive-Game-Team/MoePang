@@ -1,6 +1,7 @@
 using System;
 using _01.Scripts._00.Manager;
 using _01.Scripts._08.Utility;
+using _01.Scripts._11.HabitatMode;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
@@ -99,6 +100,13 @@ public sealed class LobbyTabs : MonoBehaviour
     private void Awake()
     {
         instance = this;
+        // sceneLoaded에서 전투 상태가 해제되기 전에 복귀할 탭을 기억한다.
+        if (initialTab == Home && HabitatModeManager.Instance != null &&
+            HabitatModeManager.Instance.IsHabitatBattle)
+        {
+            initialTab = SceneType.HabitatModeSelect;
+        }
+
         current = IndexOf(Home);
         comboButton = pages[IndexOf(SceneType.Combo)].button;
         habitatButton = pages[IndexOf(SceneType.HabitatModeSelect)].button;

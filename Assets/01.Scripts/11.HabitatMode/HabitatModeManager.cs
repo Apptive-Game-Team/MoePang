@@ -65,12 +65,21 @@ namespace _01.Scripts._11.HabitatMode
 
         private void OnEnable()
         {
-            isHabitatBattle = false;
+            if (IsDuplicate)
+            {
+                return;
+            }
+
             SceneManager.sceneLoaded += OnSceneLoaded;
         }
 
         private void OnDisable()
         {
+            if (IsDuplicate)
+            {
+                return;
+            }
+
             ClearTestDebuff();
             testDebuffMode = null;
             StopHabitatModeEffects();
@@ -83,6 +92,8 @@ namespace _01.Scripts._11.HabitatMode
             testDebuffMode = null;
             if (scene.name != SceneInfo.GetSceneName(SceneType.MatchAndBattle))
             {
+                StopHabitatModeEffects();
+                isHabitatBattle = false;
                 return;
             }
 
