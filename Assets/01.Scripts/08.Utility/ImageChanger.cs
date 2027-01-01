@@ -140,9 +140,16 @@ public class ImageChanger : SingletonObject<ImageChanger>
             : SceneManager.GetSceneByName(SceneInfo.GetSceneName(SceneType.Main));
 
         Sprite background = imageData != null ? imageData.GetImages(habitat)?.MainBackground : null;
-        if (scene.IsValid() && scene.isLoaded)
+        if (scene.IsValid() && scene.isLoaded && background != null)
         {
-            ApplyCommonCanvasBackground(scene, background);
+            Transform lobbyBackgrounds = FindSceneComponent<Transform>(scene, "Lobby Backgrounds");
+            Transform backgroundTransform = lobbyBackgrounds != null
+                ? lobbyBackgrounds.Find("Main/BackgroundImage")
+                : null;
+            if (backgroundTransform != null && backgroundTransform.TryGetComponent(out Image backgroundImage))
+            {
+                backgroundImage.sprite = background;
+            }
         }
 
         if (dioramaImage != null && dioramaData != null)
@@ -151,6 +158,13 @@ public class ImageChanger : SingletonObject<ImageChanger>
             if (diorama != null)
             {
                 dioramaImage.sprite = diorama;
+                dioramaImage.preserveAspect = true;
+
+                // 표시 영역의 위치를 유지하면서 디오라마를 하단 중앙에 정렬합니다.
+                RectTransform rect = dioramaImage.rectTransform;
+                Vector2 bottomCenter = new Vector2(0.5f, 0f);
+                rect.anchoredPosition += Vector2.Scale(rect.sizeDelta, bottomCenter - rect.pivot);
+                rect.pivot = bottomCenter;
             }
         }
     }

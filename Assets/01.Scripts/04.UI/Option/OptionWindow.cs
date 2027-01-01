@@ -79,7 +79,7 @@ public class OptionWindow : MonoBehaviour
 
         foreach (Locale locale in locales)
         {
-            options.Add(locale.LocaleName);
+            options.Add(GetDisplayLanguageName(locale));
         }
 
         dropdown.ClearOptions();
@@ -102,6 +102,21 @@ public class OptionWindow : MonoBehaviour
         dropdown.SetValueWithoutNotify(selectedIndex);
         dropdown.onValueChanged.RemoveListener(OnLanguageChanged);
         dropdown.onValueChanged.AddListener(OnLanguageChanged);
+    }
+    
+    private static string GetDisplayLanguageName(Locale locale)
+    {
+        string code = locale.Identifier.Code;
+
+        if (code.StartsWith("ko", StringComparison.OrdinalIgnoreCase)) return "한국어";
+        if (code.StartsWith("ja", StringComparison.OrdinalIgnoreCase)) return "日本語";
+        if (code.StartsWith("en", StringComparison.OrdinalIgnoreCase)) return "English";
+        if (code.StartsWith("zh-Hant", StringComparison.OrdinalIgnoreCase) ||
+            code.StartsWith("zh-TW", StringComparison.OrdinalIgnoreCase) ||
+            code.StartsWith("zh-HK", StringComparison.OrdinalIgnoreCase)) return "繁體中文";
+        if (code.StartsWith("zh", StringComparison.OrdinalIgnoreCase)) return "简体中文";
+
+        return locale.LocaleName;
     }
 
     private void OnLanguageChanged(int index)
