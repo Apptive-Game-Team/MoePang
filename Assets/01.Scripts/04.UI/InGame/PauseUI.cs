@@ -6,7 +6,15 @@ namespace _01.Scripts._04.UI.InGame
     {
         public void ShowPauseUI(bool show)
         {
-            SoundManager.Instance.PlaySFX(SFX.SFX2_ButtonClick);
+            if (show)
+            {
+                SoundManager.Instance.PlaySFX(SFX.SFX2_ButtonClick);
+            }
+            else
+            {
+                Audio.PlayConfirm();
+            }
+
             Time.timeScale = show ? 0 : 1;
             gameObject.SetActive(show);
         }

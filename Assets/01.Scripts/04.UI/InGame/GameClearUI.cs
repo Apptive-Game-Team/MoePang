@@ -48,6 +48,7 @@ namespace _01.Scripts._04.UI.InGame
 
                 if (comboUnlockedPopup != null)
                 {
+                    Audio.PlayConfirm();
                     comboUnlockedPopup.gameObject.SetActive(false);
                 }
 
@@ -166,6 +167,7 @@ namespace _01.Scripts._04.UI.InGame
                 button.onClick.RemoveAllListeners();
                 button.onClick.AddListener(() =>
                 {
+                    Audio.PlayConfirm();
                     comboUnlockedPopup.gameObject.SetActive(false);
                 });
 

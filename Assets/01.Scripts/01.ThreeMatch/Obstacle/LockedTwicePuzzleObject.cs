@@ -26,9 +26,11 @@ namespace _01.Scripts._01.ThreeMatch.Obstacle
             switch (_lockedCount)
             {
                 case > 0:
+                    Audio.PlayLockCount();
                     _lockedCountText.text = _lockedCount.ToString();
                     break;
                 case 0:
+                    Audio.PlayLockCount();
                     Destroy(lockedImage.gameObject);
                     break;
                 case <= -1:

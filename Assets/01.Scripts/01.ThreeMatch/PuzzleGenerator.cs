@@ -1858,6 +1858,11 @@ namespace _01.Scripts._01.ThreeMatch
                         continue;
                     }
                     
+                    if (targetPuzzle is ObstaclePuzzleObject obstacle)
+                    {
+                        Audio.PlayObstacleRemoval(obstacle.obstaclePuzzleType);
+                    }
+
                     targets.Add(targetPuzzle);
                     _puzzles[pos.x, pos.y] = null;
 
@@ -2432,6 +2437,11 @@ namespace _01.Scripts._01.ThreeMatch
                 OnSwapCountChanged?.Invoke(maxSwapCount - _swapCount);
             }
             
+            if (po is ObstaclePuzzleObject obstacle)
+            {
+                Audio.PlayObstacleRemoval(obstacle.obstaclePuzzleType);
+            }
+
             yield return po.transform.DOScale(tileScale / 3f, 0.2f).UseTutorialPuzzleClock(this).WaitForCompletion();
             
             FlyingTileEffect(po, tutorialGrade);
@@ -2641,6 +2651,7 @@ namespace _01.Scripts._01.ThreeMatch
             obstacle.isMatched = false;
             obstacle.isTriggered = false;
             obstacle.puzzleState = PuzzleState.Spawn;
+            Audio.PlayObstacleSpawn(type);
             if (type == ObstaclePuzzleType.Fixed)
             {
                 obstacle.transform.GetChild(0).GetComponent<Image>().sprite = normalPuzzleImages[(int)habitat];
@@ -2664,6 +2675,7 @@ namespace _01.Scripts._01.ThreeMatch
             originalRenderer.enabled = false;
             var visual = warningOb.AddComponent<ObstacleSpawnWarningVisual>();
             visual.Initialize(space, obstacleSpawnDelay, originalRenderer.sortingLayerID, originalRenderer.sortingOrder);
+            Audio.PlayWarning();
             bool canConsume = false;
 
             try
@@ -2711,7 +2723,8 @@ namespace _01.Scripts._01.ThreeMatch
             _puzzles[curX, curY] = null;
             Destroy(target.gameObject);
             
-            GameObject newPuzzle = Instantiate(obstaclePuzzlePrefabs[(int)GetWeightedRandomObstacle()], puzzleFrame);
+            ObstaclePuzzleType obstacleType = GetWeightedRandomObstacle();
+            GameObject newPuzzle = Instantiate(obstaclePuzzlePrefabs[(int)obstacleType], puzzleFrame);
             newPuzzle.transform.position = currentPos;
             newPuzzle.name = $"Puzzle({curX + 1},{curY + 1})";
             newPuzzle.transform.localScale = Vector3.zero;
@@ -2754,6 +2767,7 @@ namespace _01.Scripts._01.ThreeMatch
                     break;
             }
             
+            Audio.PlayObstacleSpawn(obstacleType);
             Tween t =  newPuzzle.transform.DOScale(tileScale, 0.2f).UseTutorialPuzzleClock(this)
                 .SetEase(Ease.InSine);
             yield return t.WaitForCompletion();
@@ -2893,6 +2907,7 @@ namespace _01.Scripts._01.ThreeMatch
                     }
                     break;
                 case ObstaclePuzzleType.Infection:
+                    Audio.PlayObstacleRemoval(type);
                     GameObject go = _puzzles[curX, curY].gameObject;
                     _puzzles[curX, curY] = null;
                     go.transform.DOScale(0, 0.2f).UseTutorialPuzzleClock(this)
@@ -2910,6 +2925,7 @@ namespace _01.Scripts._01.ThreeMatch
         private IEnumerator DeActivatedMatch(int curX, int curY)
         {
             var obstacleObj = _puzzles[curX, curY].GetComponent<ObstaclePuzzleObject>();
+            Audio.PlayObstacleRemoval(ObstaclePuzzleType.DeActivated);
             Habitat targetType = obstacleObj.habitat;
             Vector3 currentPos = _puzzles[curX, curY].transform.position;
             
@@ -3005,6 +3021,7 @@ namespace _01.Scripts._01.ThreeMatch
             _puzzles[selected.x, selected.y] = newPuzzle;
             newPuzzle.Init(this, selected.x, selected.y);
             newPuzzle.isMatched = false;
+            Audio.PlayObstacleSpawn(ObstaclePuzzleType.Infection);
             
             newPuzzle.transform.DOScale(tileScale, 0.2f).UseTutorialPuzzleClock(this)
                 .SetEase(Ease.InSine)
@@ -3081,9 +3098,9 @@ namespace _01.Scripts._01.ThreeMatch
 
         public IEnumerator UseDestroyObstacleItem(PuzzleObject po)
         {
-            if (po is not ObstaclePuzzleObject { obstaclePuzzleType: not ObstaclePuzzleType.Portal })
+            if (po is not ObstaclePuzzleObject { obstaclePuzzleType: not ObstaclePuzzleType.Portal } obstacle)
             {
-                yield return null;
+                yield break;
             }
             
             int curX = po.column, curY = po.row;
@@ -3095,6 +3112,7 @@ namespace _01.Scripts._01.ThreeMatch
 
             _puzzles[curX, curY].puzzleState = PuzzleState.Swapping;
             _puzzles[curX, curY] = null;
+            Audio.PlayObstacleRemoval(obstacle.obstaclePuzzleType);
 
             Tween t = po.transform.DOScale(0, 0.2f).UseTutorialPuzzleClock(this)
                 .SetEase(Ease.InSine)

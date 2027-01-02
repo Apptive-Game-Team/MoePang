@@ -89,7 +89,7 @@ namespace _01.Scripts._04.UI.MainScene
             }
             
             // fix : Onclick 매서드로 분리하여 사운드 책임 분할 요망
-            SoundManager.Instance.PlaySFX(SFX.SFX2_ButtonClick);
+            Audio.PlayConfirm();
             
             if (StaminaManager.Instance == null)
             {
@@ -124,14 +124,18 @@ namespace _01.Scripts._04.UI.MainScene
         public void ClosePanel()
         {
             // fix : Onclick 매서드로 분리하여 사운드 책임 분할 요망
-            SoundManager.Instance.PlaySFX(SFX.SFX2_ButtonClick);
+            Audio.PlayCancel();
             gameObject.SetActive(false);
         }
 
         private void SelectMode(HabitatMode mode)
         {
             // fix : Onclick 매서드로 분리하여 사운드 책임 분할 요망
-            SoundManager.Instance.PlaySFX(SFX.SFX2_ButtonClick);
+            if (selectedMode != mode)
+            {
+                Audio.PlayHabitat((Habitat)mode);
+            }
+
             selectedMode = mode;
             HabitatModeManager.Instance.HabitatMode = mode;
 

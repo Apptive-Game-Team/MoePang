@@ -107,7 +107,6 @@ public class ShopManager : MonoBehaviour
     /// </summary>
     public void OnClickBack()
     {
-        SoundManager.Instance.PlaySFX(SFX.SFX2_ButtonClick);
         TutorialManager.LoadScene(SceneInfo.GetSceneName(SceneType.Main));
     }
     
@@ -193,7 +192,7 @@ public class ShopManager : MonoBehaviour
             yesButton.onClick.RemoveAllListeners();
             yesButton.onClick.AddListener(() =>
             {
-                SoundManager.Instance.PlaySFX(SFX.SFX2_ButtonClick);
+                Audio.PlayConfirm();
                 GoldManager.Instance.AdjustGold(-unitData.UnlockCost);
                 SoundManager.Instance.PlaySFX(SFX.SFX12_PurChase);
                 HabitatManager.Instance.Unlock(unitData);
@@ -214,7 +213,7 @@ public class ShopManager : MonoBehaviour
         noButton.onClick.RemoveAllListeners();
         noButton.onClick.AddListener(() =>
         {
-            SoundManager.Instance.PlaySFX(SFX.SFX2_ButtonClick);
+            Audio.PlayCancel();
             unlockPanel.gameObject.SetActive(false);
         });
         
@@ -321,7 +320,7 @@ public class ShopManager : MonoBehaviour
         confirmButton.onClick.RemoveAllListeners();
         confirmButton.onClick.AddListener(() =>
         {
-            SoundManager.Instance.PlaySFX(SFX.SFX2_ButtonClick);
+            Audio.PlayConfirm();
             BuyUnitImmediately(unit);
             unitUpgradePanel.SetActive(false);
         });
@@ -329,7 +328,7 @@ public class ShopManager : MonoBehaviour
         cancelButton.onClick.RemoveAllListeners();
         cancelButton.onClick.AddListener(() =>
         {
-            SoundManager.Instance.PlaySFX(SFX.SFX2_ButtonClick);
+            Audio.PlayCancel();
             unitUpgradePanel.SetActive(false);
         });
 

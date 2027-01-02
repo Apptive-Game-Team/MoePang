@@ -40,7 +40,11 @@ namespace _01.Scripts._06.Shop
             
             _minusButton.onClick.AddListener(() => ChangeBuyCount(-1));
             _plusButton.onClick.AddListener(() => ChangeBuyCount(1));
-            _cancelButton.onClick.AddListener(ClosePopup);
+            _cancelButton.onClick.AddListener(() =>
+            {
+                Audio.PlayCancel();
+                ClosePopup();
+            });
             _confirmButton.onClick.AddListener(BuySelectedItem);
             InitialSetting();
         }
@@ -151,6 +155,7 @@ namespace _01.Scripts._06.Shop
                 if (availableBuyCount <= 0 || !GoldManager.Instance.TrySpendGold(totalPrice))
                     return;
 
+                Audio.PlayConfirm();
                 GoldManager.Instance.AdjustGold(-totalPrice);
                 SoundManager.Instance.PlaySFX(SFX.SFX12_PurChase);
 
@@ -178,7 +183,6 @@ namespace _01.Scripts._06.Shop
 
             private void ClosePopup()
             {
-                SoundManager.Instance.PlaySFX(SFX.SFX2_ButtonClick);
                 _upgradePopup.SetActive(false);
             }
     }

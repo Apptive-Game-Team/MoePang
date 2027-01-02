@@ -80,6 +80,8 @@ public class SoundManager : SingletonObject<SoundManager>
     float sfxVolume = 0.5f;
     int channels = 20;
     AudioSource[] sfxPlayers;
+    AudioSource uiPlayer;
+    AudioSource comboPlayer;
     int channelIndex;
 
     // AudioMixer - Master 볼륨
@@ -169,6 +171,8 @@ public class SoundManager : SingletonObject<SoundManager>
         GameObject sfxObject = new GameObject("SfxPlayer");
         sfxObject.transform.parent = transform;
 
+        uiPlayer = CreatePrioritySource(sfxObject);
+        comboPlayer = CreatePrioritySource(sfxObject);
         sfxPlayers = new AudioSource[channels];
 
         for (int index = 0; index < sfxPlayers.Length; index++)
@@ -185,6 +189,39 @@ public class SoundManager : SingletonObject<SoundManager>
 
         AddBGMClips();
         AddSFXClips();
+    }
+
+    private AudioSource CreatePrioritySource(GameObject host)
+    {
+        AudioSource source = host.AddComponent<AudioSource>();
+        source.outputAudioMixerGroup = Mixer.FindMatchingGroups("SFX")[0];
+        source.playOnAwake = false;
+        source.dopplerLevel = 0f;
+        source.reverbZoneMix = 0f;
+        source.priority = 24;
+        source.volume = sfxVolume;
+        return source;
+    }
+
+    internal void PlayButtonClip(AudioClip clip)
+    {
+        if (uiPlayer && clip)
+        {
+            uiPlayer.PlayOneShot(clip, SfxLevels.Gain(clip));
+        }
+    }
+
+    internal void PlayComboClip(AudioClip clip)
+    {
+        if (comboPlayer && clip)
+        {
+            comboPlayer.PlayOneShot(clip, SfxLevels.Gain(clip));
+        }
+    }
+
+    internal void PlayNormalButton()
+    {
+        PlayButtonClip(sfxClips[(int)SFX.SFX2_ButtonClick]);
     }
 
     void AddBGMClips()
@@ -380,22 +417,42 @@ public class SoundManager : SingletonObject<SoundManager>
     // SFX를 실행
     public void PlaySFX(SFX sfx, float Pitch = 1, bool isLoop = false)
     {
-        if (Pitch < 0)
-            Pitch = UnityEngine.Random.Range(0.9f, 1.1f);
+        if (sfx == SFX.SFX2_ButtonClick && Pitch == 1f && !isLoop)
+        {
+            ButtonAudio.MarkExplicit();
+            PlayNormalButton();
+            return;
+        }
+
+        PlaySFX(sfxClips[(int)sfx], Pitch, isLoop);
+    }
+
+    internal void PlaySFX(AudioClip clip, float pitch = 1f, bool isLoop = false)
+    {
+        if (!clip || sfxPlayers == null)
+        {
+            return;
+        }
+
+        if (pitch < 0)
+        {
+            pitch = UnityEngine.Random.Range(0.9f, 1.1f);
+        }
 
         for (int index = 0; index < sfxPlayers.Length; index++)
         {
             int loopIndex = (index + channelIndex) % sfxPlayers.Length;
 
             if (sfxPlayers[loopIndex].isPlaying)
+            {
                 continue;
+            }
 
             channelIndex = loopIndex;
-            sfxPlayers[loopIndex].clip = sfxClips[(int)sfx];
+            sfxPlayers[loopIndex].clip = clip;
             sfxPlayers[loopIndex].loop = isLoop;
-            sfxPlayers[loopIndex].pitch = Pitch;
-            sfxPlayers[loopIndex].volume = sfxVolume;
-            sfxPlayers[loopIndex].Play();
+            sfxPlayers[loopIndex].pitch = pitch;
+            PlayPooledClip(sfxPlayers[loopIndex]);
             break;
         }
     }
@@ -413,12 +470,31 @@ public class SoundManager : SingletonObject<SoundManager>
             sfxPlayers[loopIndex].clip = sfxClips[(int)sfx];
             sfxPlayers[loopIndex].loop = isLoop;
             sfxPlayers[loopIndex].pitch = Pitch;
-            sfxPlayers[loopIndex].Play();
+            PlayPooledClip(sfxPlayers[loopIndex]);
             StartCoroutine(SoundSmooth(sfxPlayers[loopIndex], false));
             break;
         }
     }
     // SFX를 멈춤
+    private void PlayPooledClip(AudioSource source)
+    {
+        if (!source.clip)
+        {
+            return;
+        }
+
+        float level = sfxVolume * SfxLevels.Gain(source.clip);
+        source.volume = Mathf.Min(1f, level);
+        if (level > 1f && !source.loop)
+        {
+            source.PlayOneShot(source.clip, level);
+        }
+        else
+        {
+            source.Play();
+        }
+    }
+
     public void StopSfx(SFX sfx)
     {
         for (int index = 0; index < sfxPlayers.Length; index++)

@@ -30,6 +30,7 @@ namespace _01.Scripts._10.System.Combo
         private const float ArtworkScale = 1.34f;
         private const float EntryDuration = 0.24f;
         private const float ImpactTime = 0.34f;
+        private const float ImpactAudioLead = 0.075f;
         private const float ExitTime = 0.90f;
         private const float ExitDuration = 0.25f;
 
@@ -144,6 +145,7 @@ namespace _01.Scripts._10.System.Combo
             cutIn.Streaks.localScale = new Vector3(0.65f, 0.85f, 1f);
             root.gameObject.SetActive(true);
             _shade.gameObject.SetActive(true);
+            Audio.PlayComboEntry(habitat);
 
             _sequence = DOTween.Sequence()
                 .Insert(0f, cutIn.Content.DOAnchorPos(Vector2.zero, EntryDuration).SetEase(Ease.OutCubic))
@@ -152,6 +154,7 @@ namespace _01.Scripts._10.System.Combo
                 .Insert(0.04f, cutIn.Impact.DOFade(0f, 0.15f))
                 .Insert(ImpactTime, cutIn.Impact.DOFade(1f, 0.025f))
                 .Insert(ImpactTime + 0.025f, cutIn.Impact.DOFade(0f, 0.15f).SetEase(Ease.OutQuad))
+                .InsertCallback(ImpactTime - ImpactAudioLead, Audio.PlayComboImpact)
                 .InsertCallback(ImpactTime, () => onImpact?.Invoke())
                 .Insert(0.34f, _shade.DOFade(0.10f, 0.20f))
                 .Insert(ExitTime, DOVirtual.Float(0f, height, ExitDuration, padding =>

@@ -122,6 +122,7 @@ namespace _01.Scripts._04.UI.MainScene.Profile
 
         public void CloseProfile()
         {
+            Audio.PlayCancel();
             profileUI.gameObject.SetActive(false);
         }
 
@@ -132,6 +133,7 @@ namespace _01.Scripts._04.UI.MainScene.Profile
 
         public void SaveCloseAvatarChangeUI()
         {
+            Audio.PlayConfirm();
             int id = avatarChangeUI.selectedAvatarId;
             avatarChangeUI.gameObject.SetActive(false);
             UpdateAvatarId(id);
@@ -139,12 +141,14 @@ namespace _01.Scripts._04.UI.MainScene.Profile
 
         public void SaveCloseAvatarChangeUIGoogle()
         {
+            Audio.PlayConfirm();
             avatarChangeUI.gameObject.SetActive(false);
             UpdateGoogleAvatar();
         }
 
         public void CloseAvatarChangeUI()
         {
+            Audio.PlayCancel();
             avatarChangeUI.gameObject.SetActive(false);
         }
 
@@ -156,12 +160,14 @@ namespace _01.Scripts._04.UI.MainScene.Profile
 
         public void SaveCloseNicknameChangeUI()
         {
+            Audio.PlayConfirm();
             nicknameChangeUI.gameObject.SetActive(false);
             UpdateNickname();
         }
 
         public void CloseNicknameChangeUI()
         {
+            Audio.PlayCancel();
             nicknameChangeUI.gameObject.SetActive(false);
         }
         

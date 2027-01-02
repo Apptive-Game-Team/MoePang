@@ -30,9 +30,11 @@ namespace _01.Scripts._01.ThreeMatch.Obstacle
 
         private IEnumerator ChangingCoroutine()
         {
+            bool firstIteration = true;
             while (true)
             {
-                ChangeHabitat();
+                ChangeHabitat(!firstIteration);
+                firstIteration = false;
                 
                 yield return new WaitForSeconds(changingInterval);
                 
@@ -40,13 +42,17 @@ namespace _01.Scripts._01.ThreeMatch.Obstacle
             }
         }
 
-        private void ChangeHabitat()
+        private void ChangeHabitat(bool playCue)
         {
             Habitat type = _puzzleGenerator.GetRandomSafeHabitat(column, row, habitat);
 
             Image tileImage = normalPuzzlePrefabs[(int)type].GetComponent<Image>();
             
             _image.sprite = tileImage.sprite;
+            if (playCue && habitat != type)
+            {
+                Audio.PlayHabitatChange();
+            }
 
             habitat = type;
         }
